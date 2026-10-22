@@ -29,6 +29,17 @@ export const SHEETS = [
       ...cells(LOWER, 3),
     ],
   },
+  {
+    id: 3,
+    title: "Physics and maths: Greek letters and symbols",
+    // What frontend/lib/latex.ts writes for physics answers (−, ·, ρ, ∏...)
+    // that sheets 1 and 2 do not cover.
+    cells: cells(
+      "γδεζηκνξρστφχψω" + "ΓΘΛΞΦΨΩ" +
+        "−·∓∝≡≅∼≪≫⊆⊇∅∴∵⊥∥∠△∏∬∭ℏℓ∘" +
+        "½¼¾∛⁰¹⁴ⁿ⁻₀₁₂←↔⇒⇔⇌↑↓⟨⟩‖′″…ℝℕℤ~^`",
+    ),
+  },
 ];
 
 export const COLS = 10;

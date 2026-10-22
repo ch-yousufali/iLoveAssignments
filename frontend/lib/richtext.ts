@@ -6,7 +6,7 @@
  * tables, never tags.
  */
 
-import { Mark, mergeAttributes, type JSONContent } from "@tiptap/core";
+import { Extension, InputRule, Mark, mergeAttributes, type JSONContent } from "@tiptap/core";
 import {
   ALIGN_CENTER,
   ALIGN_RIGHT,
@@ -27,6 +27,7 @@ import {
   UNDERLINE_ON,
   type InkStyle,
 } from "./handwriting";
+import { convertLatex, latexToText } from "./latex";
 import { normalizeContent } from "./markdown";
 
 /* ------------------------------------------------------------------ *
@@ -90,6 +91,25 @@ export const TextSize = Mark.create({
   },
   renderHTML({ HTMLAttributes }) {
     return ["span", HTMLAttributes, 0];
+  },
+});
+
+/**
+ * LaTeX math turns into written math as soon as it is closed: typing
+ * "$x^2$" leaves "x²", "\(\frac{1}{2}\)" leaves "½".
+ */
+export const LatexMath = Extension.create({
+  name: "latexMath",
+  addInputRules() {
+    const rule = (find: RegExp) =>
+      new InputRule({
+        find,
+        handler: ({ state, range, match }) => {
+          state.tr.insertText(latexToText(match[1]), range.from, range.to);
+        },
+      });
+    // Same rule as convertLatex: "$5 and $" (a price) is not math.
+    return [rule(/(?:^|(?<=[^\\$\w]))\$(?!\s)([^$\n]*?[^\s\\$])\$$/), rule(/\\\((.+?)\\\)$/)];
   },
 });
 
@@ -186,9 +206,12 @@ function blockLines(node: JSONContent): string[] {
   }
 }
 
-/** The editor's document as layout text (style codes, pipe tables). */
+/**
+ * The editor's document as layout text (style codes, pipe tables). LaTeX
+ * still in the editor (unfinished, or from a rich paste) is written as math.
+ */
 export function docToLayoutText(doc: JSONContent): string {
-  return (doc.content ?? []).flatMap(blockLines).join("\n");
+  return convertLatex((doc.content ?? []).flatMap(blockLines).join("\n"));
 }
 
 /* ------------------------------------------------------------------ *
@@ -242,7 +265,7 @@ function tableNode(block: string[]): JSONContent {
 }
 
 export function textToDoc(text: string): JSONContent {
-  const lines = normalizeContent(text).replace(/\r\n/g, "\n").split("\n");
+  const lines = normalizeContent(convertLatex(text)).replace(/\r\n/g, "\n").split("\n");
   const blocks: JSONContent[] = [];
   for (let i = 0; i < lines.length; ) {
     if (isTableLine(lines[i])) {

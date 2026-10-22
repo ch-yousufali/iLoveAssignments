@@ -19,7 +19,8 @@ import MoreMenu from "./MoreMenu";
 import PagePreview from "./PagePreview";
 import { getHandwritingFont, HANDWRITING_FONTS } from "@/lib/fonts";
 import { hashString, layoutContent, paginate, resetMeasurements, tabsToTable } from "@/lib/handwriting";
-import { docToLayoutText, Marker, TextSize, textToDoc, Underline } from "@/lib/richtext";
+import { htmlMathToText } from "@/lib/latex";
+import { docToLayoutText, LatexMath, Marker, TextSize, textToDoc, Underline } from "@/lib/richtext";
 import {
   DEFAULT_SETTINGS,
   baseFontSizePx,
@@ -63,6 +64,7 @@ const EDITOR_EXTENSIONS = [
   Underline,
   Marker,
   TextSize,
+  LatexMath,
   // Ctrl+Shift+L / E / R, like Docs.
   TextAlign.configure({ types: ["heading", "paragraph"], alignments: ["left", "center", "right"] }),
   Table.configure({ resizable: false }),
@@ -105,6 +107,9 @@ export default function EditorWorkspace() {
       // HTML and keep their bold text and tables. Plain text is read as
       // markdown, so "**bold**" and "| a | b |" rows from an AI chat arrive
       // formatted instead of as symbols; tab-separated rows become a table.
+      // Math copied from a rendered chat answer (KaTeX / MathML) arrives as
+      // written math instead of doubled symbols.
+      transformPastedHTML: htmlMathToText,
       handlePaste: (view, event) => {
         const data = event.clipboardData;
         if (!data || data.getData("text/html")) return false;
