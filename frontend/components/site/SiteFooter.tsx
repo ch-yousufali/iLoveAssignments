@@ -9,6 +9,9 @@ export default function SiteFooter() {
           <Logo className="text-[14px]" />
         </div>
         <div className="flex items-center gap-4">
+          <Link href="/tools" className="text-xs text-stone-500 hover:text-stone-800">
+            PDF Tools
+          </Link>
           <Link href="/blog" className="text-xs text-stone-500 hover:text-stone-800">
             Blog
           </Link>

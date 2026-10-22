@@ -4,6 +4,7 @@ import ThemeToggle from './ThemeToggle';
 
 const LINKS = [
   { href: '/', label: 'Home' },
+  { href: '/tools', label: 'PDF Tools' },
   { href: '/blog', label: 'Blog' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },

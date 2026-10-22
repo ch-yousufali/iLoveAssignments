@@ -24,6 +24,7 @@ import { getHandwritingFont, HANDWRITING_FONTS } from "@/lib/fonts";
 import { hashString, layoutContent, paginate, resetMeasurements, tabsToTable } from "@/lib/handwriting";
 import { DEFAULT_FIGURE, htmlCodeToFigures, importPicture, pictureFiles, type FigureAttrs } from "@/lib/figures";
 import { htmlMathToText } from "@/lib/latex";
+import { exportPagesToPdf } from "@/lib/pdf";
 import { detectPlot, plotFromTable, type PlotSpec } from "@/lib/plot";
 import { docToLayoutText, LatexMath, Marker, Subscript, Superscript, TextSize, textToDoc, Underline } from "@/lib/richtext";
 import {
@@ -457,8 +458,7 @@ export default function EditorWorkspace() {
       {pdfOpen && (
         <PdfExportDialog
           onClose={() => setPdfOpen(false)}
-          getPages={getPreviewPages}
-          format={pdfFormat}
+          build={(onProgress, isCancelled) => exportPagesToPdf(getPreviewPages(), pdfFormat, onProgress, isCancelled)}
           filename="handwritten-pages.pdf"
         />
       )}

@@ -4,16 +4,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import AdSlot from "@/components/ads/AdSlot";
 import SponsoredLink from "@/components/ads/SponsoredLink";
 import { ADS } from "@/lib/ads";
-import { downloadBlob, exportPagesToPdf, type PdfFormat } from "@/lib/pdf";
+import { downloadBlob } from "@/lib/pdf";
 
 const R = 26;
 const C = 2 * Math.PI * R;
 
 interface PdfExportDialogProps {
   onClose: () => void;
-  /** Returns the rendered preview pages at the moment export starts. */
-  getPages: () => HTMLElement[];
-  format: PdfFormat;
+  /**
+   * Makes the file, reporting progress. Called once when the dialog opens
+   * (and again on "Try again"); null means it was cancelled.
+   */
+  build: (onProgress: (done: number, total: number) => void, isCancelled: () => boolean) => Promise<Blob | null>;
   filename: string;
 }
 
@@ -22,7 +24,7 @@ interface PdfExportDialogProps {
  * is rendered in the background. The download starts when both the
  * countdown and the render have finished, so the wait is never wasted.
  */
-export default function PdfExportDialog({ onClose, getPages, format, filename }: PdfExportDialogProps) {
+export default function PdfExportDialog({ onClose, build, filename }: PdfExportDialogProps) {
   const total = ADS.enabled ? ADS.pdfWaitSeconds : 0;
   const [secondsLeft, setSecondsLeft] = useState(total);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
@@ -32,19 +34,20 @@ export default function PdfExportDialog({ onClose, getPages, format, filename }:
   const cancelled = useRef(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const ringRef = useRef<SVGCircleElement>(null);
+  // The file is made from what was on screen when the dialog opened, so a
+  // new `build` from a parent re-render must not start it again.
+  const buildRef = useRef(build);
 
   const render = useCallback(async () => {
     setError(false);
     setBlob(null);
     try {
-      const pages = getPages();
-      setProgress({ done: 0, total: pages.length });
-      const result = await exportPagesToPdf(pages, format, (done, n) => setProgress({ done, total: n }), () => cancelled.current);
+      const result = await buildRef.current((done, n) => setProgress({ done, total: n }), () => cancelled.current);
       if (!cancelled.current) setBlob(result);
     } catch {
       if (!cancelled.current) setError(true);
     }
-  }, [getPages, format]);
+  }, []);
 
   // Start rendering right away; let the dialog paint first.
   useEffect(() => {

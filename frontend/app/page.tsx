@@ -5,11 +5,14 @@ import Logo from '@/components/site/Logo';
 import ThemeToggle from '@/components/site/ThemeToggle';
 import AdSlot from '@/components/ads/AdSlot';
 import JsonLd from '@/components/site/JsonLd';
+import ToolCards from '@/components/tools/ToolCards';
+import { LIVE_TOOLS } from '@/lib/tools';
 import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 
 const NAV_LINKS = [
   { href: '#how-it-works', label: 'How it works' },
   { href: '#features', label: 'Features' },
+  { href: '/tools', label: 'PDF Tools' },
   { href: '#results', label: 'Results' },
   { href: '#fonts', label: 'Fonts' },
   { href: '#faq', label: 'FAQ' },
@@ -261,6 +264,24 @@ export default function HomePage() {
           </div>
         </section>
 
+        <section id="pdf-tools" className="border-t border-stone-200 bg-white">
+          <div className="mx-auto max-w-6xl px-6 py-20">
+            <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <h2 className="text-3xl font-bold tracking-tight">Free PDF tools</h2>
+                <p className="mt-3 text-stone-600">
+                  Merge, split and organize your PDFs, or turn photos of your work into one PDF.
+                  Everything stays in your browser.
+                </p>
+              </div>
+              <Link href="/tools" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
+                All PDF tools →
+              </Link>
+            </div>
+            <ToolCards tools={LIVE_TOOLS} className="lg:grid-cols-4" />
+          </div>
+        </section>
+
         <section id="results" className="border-t border-stone-200 bg-white">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 md:grid-cols-2">
             <div>
@@ -372,6 +393,9 @@ export default function HomePage() {
             <Logo className="text-[14px]" />
           </div>
           <div className="flex items-center gap-4">
+            <Link href="/tools" className="text-xs text-stone-500 hover:text-stone-800">
+              PDF Tools
+            </Link>
             <Link href="/blog" className="text-xs text-stone-500 hover:text-stone-800">
               Blog
             </Link>
