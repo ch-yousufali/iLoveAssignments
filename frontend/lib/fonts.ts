@@ -2,6 +2,7 @@ import localFont from "next/font/local";
 import font001Meta from "./team-fonts/font-001.json";
 import font002Meta from "./team-fonts/font-002.json";
 import geniusMeta from "./team-fonts/genius-font.json";
+import font004Meta from "./team-fonts/font-004.json";
 
 // UI font (variable) applied globally.
 export const inter = localFont({
@@ -61,12 +62,12 @@ const indieFlower = localFont({ src: "../public/fonts/indie-flower.woff2", weigh
 const shadowsIntoLight = localFont({ src: "../public/fonts/shadows-into-light.woff2", weight: "400", variable: "--font-shadows-into-light", display: "swap", preload: false });
 const gloriaHallelujah = localFont({ src: "../public/fonts/gloria-hallelujah.woff2", weight: "400", variable: "--font-gloria-hallelujah", display: "swap", preload: false });
 const gochiHand = localFont({ src: "../public/fonts/gochi-hand.woff2", weight: "400", variable: "--font-gochi-hand", display: "swap", preload: false });
-const reenieBeanie = localFont({ src: "../public/fonts/reenie-beanie.woff2", weight: "400", variable: "--font-reenie-beanie", display: "swap", preload: false });
 const dancingScript = localFont({ src: "../public/fonts/dancing-script.woff2", weight: "400", variable: "--font-dancing-script", display: "swap", preload: false });
 const homemadeApple = localFont({ src: "../public/fonts/homemade-apple.woff2", weight: "400", variable: "--font-homemade-apple", display: "swap", preload: false });
 const zeyada = localFont({ src: "../public/fonts/zeyada.woff2", weight: "400", variable: "--font-zeyada", display: "swap", preload: false });
 const font001 = localFont({ src: "../public/fonts/team/font-001.woff2", weight: "400", variable: "--font-team-001", display: "swap", preload: false });
 const font002 = localFont({ src: "../public/fonts/team/font-002.woff2", weight: "400", variable: "--font-team-002", display: "swap", preload: false });
+const font004 = localFont({ src: "../public/fonts/team/font-004.woff2", weight: "400", variable: "--font-team-004", display: "swap", preload: false });
 const geniusFont = localFont({ src: "../public/fonts/team/genius-font.woff2", weight: "400", variable: "--font-genius", display: "swap", preload: false });
 const nanumPenScript = localFont({ src: "../public/fonts/nanum-pen-script.woff2", weight: "400", variable: "--font-nanum-pen-script", display: "swap", preload: false });
 
@@ -97,6 +98,7 @@ export const HANDWRITING_FONTS: HandwritingFont[] = [
   font({ id: "font-001", name: "Font 001", category: "ours", variable: font001.variable, family: primaryFamily(font001), sizeRatio: 0.78, baselineOffset: 0, note: "Our own handwriting, with natural letter variants.", alternates: font001Meta.variants, fallback: primaryFamily(kalam) }),
   font({ id: "font-002", name: "Font 002", category: "ours", variable: font002.variable, family: primaryFamily(font002), sizeRatio: 0.78, baselineOffset: 0, note: "Our own semi-cursive handwriting.", alternates: font002Meta.variants, fallback: primaryFamily(kalam) }),
   font({ id: "genius-font", name: "Genius Font", category: "ours", variable: geniusFont.variable, family: primaryFamily(geniusFont), sizeRatio: 0.78, baselineOffset: 0, note: "Our own neat semi-cursive handwriting.", alternates: geniusMeta.variants, fallback: primaryFamily(kalam) }),
+  font({ id: "font-004", name: "Font 004", category: "ours", variable: font004.variable, family: primaryFamily(font004), sizeRatio: 0.78, baselineOffset: 0, note: "Our own neat print, with every maths and science symbol.", alternates: font004Meta.variants, fallback: primaryFamily(kalam) }),
   font({ id: "kalam", name: "Kalam", category: "print", variable: kalam.variable, family: primaryFamily(kalam), sizeRatio: 0.7, baselineOffset: 0, note: "Neat and even, ideal for assignments." }),
   font({ id: "patrick-hand", name: "Patrick Hand", category: "print", variable: patrickHand.variable, family: primaryFamily(patrickHand), sizeRatio: 0.68, baselineOffset: 0, note: "Clean print with a natural slant." }),
   font({ id: "architects-daughter", name: "Architects Daughter", category: "print", variable: architectsDaughter.variable, family: primaryFamily(architectsDaughter), sizeRatio: 0.7, baselineOffset: 0, note: "Precise architectural handwriting." }),
@@ -106,7 +108,6 @@ export const HANDWRITING_FONTS: HandwritingFont[] = [
   font({ id: "shadows-into-light", name: "Shadows Into Light", category: "casual", variable: shadowsIntoLight.variable, family: primaryFamily(shadowsIntoLight), sizeRatio: 0.66, baselineOffset: 0, note: "Light and readable." }),
   font({ id: "gloria-hallelujah", name: "Gloria Hallelujah", category: "casual", variable: gloriaHallelujah.variable, family: primaryFamily(gloriaHallelujah), sizeRatio: 0.7, baselineOffset: 0, note: "Playful marker style." }),
   font({ id: "gochi-hand", name: "Gochi Hand", category: "casual", variable: gochiHand.variable, family: primaryFamily(gochiHand), sizeRatio: 0.7, baselineOffset: 0, note: "Warm handwritten print." }),
-  font({ id: "reenie-beanie", name: "Reenie Beanie", category: "casual", variable: reenieBeanie.variable, family: primaryFamily(reenieBeanie), sizeRatio: 0.8, baselineOffset: 0, note: "Small, quick handwriting." }),
   font({ id: "nanum-pen-script", name: "Nanum Pen Script", category: "casual", variable: nanumPenScript.variable, family: primaryFamily(nanumPenScript), sizeRatio: 0.7, baselineOffset: 0, note: "Korean pen script." }),
   font({ id: "dancing-script", name: "Dancing Script", category: "script", variable: dancingScript.variable, family: primaryFamily(dancingScript), sizeRatio: 0.62, baselineOffset: 0, note: "Elegant flowing cursive." }),
   font({ id: "homemade-apple", name: "Homemade Apple", category: "script", variable: homemadeApple.variable, family: primaryFamily(homemadeApple), sizeRatio: 0.6, baselineOffset: 0, note: "True cursive with flourishes." }),

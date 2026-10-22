@@ -25,8 +25,9 @@ The editor's **Natural variation** setting also adds tiny differences in angle a
 | Font 001 | Our own handwriting, with natural letter variants | Assignments, notes |
 | Font 002 | Our own semi-cursive handwriting | Assignments, letters |
 | Genius Font | Our own neat semi-cursive handwriting | Assignments, neat notes |
+| Font 004 | Our own neat print, with every maths and science symbol | Physics, maths and chemistry |
 
-These three were made from the real handwriting of our team, with multiple versions of common letters. If you want the most natural result, start here.
+These four were made from the real handwriting of our team, with multiple versions of common letters. If you want the most natural result, start here.
 
 ## Neat print fonts: best for assignments
 
@@ -48,7 +49,6 @@ Print styles are the safest choice for anything a teacher has to read. Kalam is 
 | Shadows Into Light | Light and readable |
 | Gloria Hallelujah | Playful marker style |
 | Gochi Hand | Warm handwritten print |
-| Reenie Beanie | Small, quick handwriting |
 
 Casual fonts feel personal. Use them for class notes, revision sheets, journals and friendly letters.
 
