@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { mergeAttributes, Node } from "@tiptap/core";
 import { NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from "@tiptap/react";
-import { DEFAULT_FIGURE, FIGURE_SIZES, importPicture, PLOT_ASPECT, type FigureAttrs } from "@/lib/figures";
+import { DEFAULT_FIGURE, FIGURE_SIZES, importPicture, PLOT_ASPECT, readLabels, type FigureAttrs } from "@/lib/figures";
 import { FigureView } from "./FigureView";
 
 /** Pictures smaller than this are icons or avatars from a pasted page, not graphs. */
@@ -14,13 +14,16 @@ export interface FigureStorage {
   onEdit: ((pos: number, attrs: FigureAttrs) => void) | null;
 }
 
-const PREVIEW_INK = "#1e3a8a";
+/** The handwriting and ink chosen in the toolbar, so the editor shows figures as the page will. */
+export const FigureStyle = createContext({ ink: "#1e3a8a", fontStack: "inherit" });
 
 function FigureNodeView({ node, updateAttributes, deleteNode, selected, editor, getPos }: NodeViewProps) {
   const attrs = node.attrs as FigureAttrs;
   const boxRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(320);
   const [failed, setFailed] = useState(false);
+  const [reading, setReading] = useState(false);
+  const style = useContext(FigureStyle);
 
   useEffect(() => {
     const box = boxRef.current;
@@ -52,6 +55,20 @@ function FigureNodeView({ node, updateAttributes, deleteNode, selected, editor, 
     };
   }, [attrs.kind, attrs.src, deleteNode, updateAttributes]);
 
+  // A new picture's words are read once, to be written in handwriting.
+  useEffect(() => {
+    if (attrs.kind !== "image" || !attrs.src.startsWith("data:") || attrs.labels !== "") return;
+    let alive = true;
+    setReading(true);
+    readLabels(attrs.src)
+      .then((labels) => alive && updateAttributes({ labels: JSON.stringify(labels) }))
+      .catch(() => alive && updateAttributes({ labels: "[]" }))
+      .finally(() => setReading(false));
+    return () => {
+      alive = false;
+    };
+  }, [attrs.kind, attrs.src, attrs.labels, updateAttributes]);
+
   const storage = editor.storage.figure as FigureStorage;
   const edit = () => {
     const pos = typeof getPos === "function" ? getPos() : undefined;
@@ -75,13 +92,12 @@ function FigureNodeView({ node, updateAttributes, deleteNode, selected, editor, 
           </p>
         ) : attrs.kind === "image" ? (
           attrs.src.startsWith("data:") ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={attrs.src} alt="Picture on your page" style={{ maxHeight: 280, maxWidth: "100%" }} />
+            <FigureView figure={attrs} width={Math.min(width, 280 * (attrs.aspect || 1.5))} height={Math.min(width, 280 * (attrs.aspect || 1.5)) / (attrs.aspect || 1.5)} ink={style.ink} fontStack={style.fontStack} fontSize={15} />
           ) : (
             <p className="p-3 text-[13px] text-stone-500">Copying the picture...</p>
           )
         ) : (
-          <FigureView figure={attrs} width={width} height={height} ink={PREVIEW_INK} fontStack="inherit" fontSize={15} />
+          <FigureView figure={attrs} width={width} height={height} ink={style.ink} fontStack={style.fontStack} fontSize={15} />
         )}
       </div>
 
@@ -125,6 +141,13 @@ function FigureNodeView({ node, updateAttributes, deleteNode, selected, editor, 
               </button>
             ))}
           </span>
+        )}
+        {attrs.kind === "image" && reading && <span className="px-1 text-[12px] text-stone-400">Reading the words in the picture...</span>}
+        {attrs.kind === "image" && !failed && attrs.labels.length > 2 && (
+          <label className="flex cursor-pointer items-center gap-1.5 px-1 text-[12px] font-medium text-stone-600">
+            <input type="checkbox" checked={attrs.relabel} onChange={(e) => updateAttributes({ relabel: e.target.checked })} className="h-3.5 w-3.5 accent-brand-600" />
+            Words in my handwriting
+          </label>
         )}
         <button type="button" onClick={deleteNode} className={`${button} ml-auto text-brand-700 hover:bg-brand-50`}>
           Remove
@@ -170,6 +193,8 @@ export const Figure = Node.create<Record<string, never>, FigureStorage>({
       },
       size: { default: DEFAULT_FIGURE.size, parseHTML: (el) => el.getAttribute("data-size") ?? DEFAULT_FIGURE.size, ...hidden },
       look: { default: DEFAULT_FIGURE.look, parseHTML: (el) => el.getAttribute("data-look") ?? DEFAULT_FIGURE.look, ...hidden },
+      labels: { default: "", parseHTML: (el) => el.getAttribute("data-labels") ?? "", ...hidden },
+      relabel: { default: true, parseHTML: (el) => el.getAttribute("data-relabel") !== "false", ...hidden },
     };
   },
 
@@ -203,6 +228,8 @@ export const Figure = Node.create<Record<string, never>, FigureStorage>({
         "data-aspect": String(a.aspect),
         "data-size": a.size,
         "data-look": a.look,
+        "data-labels": a.labels || undefined,
+        "data-relabel": String(a.relabel),
       }),
     ];
   },

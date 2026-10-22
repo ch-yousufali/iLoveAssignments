@@ -19,7 +19,7 @@ import PdfExportDialog from "./PdfExportDialog";
 import MoreMenu from "./MoreMenu";
 import PagePreview from "./PagePreview";
 import GraphDialog from "./GraphDialog";
-import { Figure, type FigureStorage } from "./FigureNode";
+import { Figure, FigureStyle, type FigureStorage } from "./FigureNode";
 import { getHandwritingFont, HANDWRITING_FONTS } from "@/lib/fonts";
 import { hashString, layoutContent, paginate, resetMeasurements, tabsToTable } from "@/lib/handwriting";
 import { DEFAULT_FIGURE, htmlCodeToFigures, importPicture, pictureFiles, type FigureAttrs } from "@/lib/figures";
@@ -241,6 +241,9 @@ export default function EditorWorkspace() {
 
   const geometry = useMemo(() => computeGeometry(settings), [settings]);
   const font = getHandwritingFont(settings.fontId);
+  const inkValue = getInkColor(settings.inkColorId, settings.customInk).value;
+  // Graphs and pictures in the editor show the toolbar's handwriting and ink.
+  const figureStyle = useMemo(() => ({ ink: inkValue, fontStack: font.stack }), [inkValue, font.stack]);
 
   // Fonts: wait only for the font in use (and its fallback), never for all
   // of them, and never longer than FONT_WAIT_MS. Waiting on every font made
@@ -412,10 +415,12 @@ export default function EditorWorkspace() {
             <span className="ml-auto hidden text-xs text-stone-400 xl:inline">Select text, then style it from the toolbar</span>
           </div>
           <div className="min-h-0 flex-1 p-4">
-            <EditorContent
-              editor={editor}
-              className="scroll-thin h-full overflow-y-auto overscroll-contain rounded-xl border border-stone-200 bg-stone-50 text-[15px] leading-relaxed text-stone-800 transition focus-within:border-stone-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-stone-100"
-            />
+            <FigureStyle.Provider value={figureStyle}>
+              <EditorContent
+                editor={editor}
+                className="scroll-thin h-full overflow-y-auto overscroll-contain rounded-xl border border-stone-200 bg-stone-50 text-[15px] leading-relaxed text-stone-800 transition focus-within:border-stone-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-stone-100"
+              />
+            </FigureStyle.Provider>
           </div>
           <div className="flex items-center justify-between border-t border-stone-200 px-4 py-2.5 text-xs text-stone-400">
             <span>
@@ -442,7 +447,7 @@ export default function EditorWorkspace() {
         <GraphDialog
           editing={graph.editing}
           prefill={graph.prefill}
-          ink={getInkColor(settings.inkColorId, settings.customInk).value}
+          ink={inkValue}
           fontStack={font.stack}
           onClose={() => setGraph(null)}
           onSave={saveGraph}

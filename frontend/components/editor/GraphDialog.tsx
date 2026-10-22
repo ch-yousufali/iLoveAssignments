@@ -117,7 +117,9 @@ export default function GraphDialog({ editing, prefill, ink, fontStack, onClose,
 
   const save = () => {
     if (tab === "picture") {
-      if (picture) onSave({ ...DEFAULT_FIGURE, ...(editing ?? {}), kind: "image", src: picture.src, aspect: picture.aspect, plot: "", look });
+      // A different picture has different words: read them again.
+      const labels = editing?.src === picture?.src ? editing?.labels ?? "" : "";
+      if (picture) onSave({ ...DEFAULT_FIGURE, ...(editing ?? {}), kind: "image", src: picture.src, aspect: picture.aspect, plot: "", look, labels });
       return;
     }
     if (canDraw) onSave({ ...DEFAULT_FIGURE, ...(editing ?? {}), kind: "plot", plot: JSON.stringify(spec), src: "", aspect: PLOT_ASPECT });

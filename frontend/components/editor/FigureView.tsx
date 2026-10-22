@@ -2,7 +2,7 @@
 
 import { memo, useLayoutEffect, useMemo, useRef } from "react";
 import { mulberry32 } from "@/lib/handwriting";
-import { inkPicture, parsePlot, type FigureAttrs } from "@/lib/figures";
+import { inkPicture, parseLabels, parsePlot, type FigureAttrs, type PictureLabel } from "@/lib/figures";
 import { bestFit, formatTick, preparePlot, type PlotSpec } from "@/lib/plot";
 
 /* ------------------------------------------------------------------ *
@@ -229,8 +229,44 @@ function HandPlot({ spec, width, height, ink, fontStack, fontSize }: { spec: Plo
 /** Render scale of pictures: sharp in the 2x PDF and on phone screens. */
 const PICTURE_SCALE = 2.5;
 
-function InkPicture({ src, look, width, height, ink, tilt }: { src: string; look: FigureAttrs["look"]; width: number; height: number; ink: string; tilt: number }) {
+let measure: CanvasRenderingContext2D | null = null;
+
+/** Width of text in a font at a size, as the page will draw it. */
+function textWidth(text: string, fontStack: string, size: number): number {
+  measure ??= document.createElement("canvas").getContext("2d");
+  if (!measure) return text.length * size * 0.5;
+  measure.font = `${size}px ${fontStack}`;
+  return measure.measureText(text).width;
+}
+
+/** Room rubbed out around a word, as a fraction of its height. */
+const LABEL_PAD = 0.22;
+
+function InkPicture({
+  src,
+  look,
+  width,
+  height,
+  ink,
+  tilt,
+  labels,
+  fontStack,
+}: {
+  src: string;
+  look: FigureAttrs["look"];
+  width: number;
+  height: number;
+  ink: string;
+  tilt: number;
+  /** Words to rub out of the picture and write in handwriting. */
+  labels: PictureLabel[];
+  fontStack: string;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const typical = useMemo(() => {
+    const hs = labels.map((l) => l.h).sort((a, b) => a - b);
+    return hs[hs.length >> 1] ?? 0;
+  }, [labels]);
   useLayoutEffect(() => {
     let alive = true;
     inkPicture(src, look)
@@ -249,13 +285,50 @@ function InkPicture({ src, look, width, height, ink, tilt }: { src: string; look
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.globalCompositeOperation = "source-over";
         }
+        // The picture's own lettering is rubbed out; the page writes it again.
+        for (const l of labels) {
+          const pad = l.h * LABEL_PAD;
+          const padX = pad * 1.4 * (height / width);
+          ctx.clearRect((l.x - padX) * canvas.width, (l.y - pad) * canvas.height, (l.w + 2 * padX) * canvas.width, (l.h + 2 * pad) * canvas.height);
+        }
       })
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [src, look, width, height, ink]);
-  return <canvas ref={ref} style={{ width, height, display: "block", transform: `rotate(${tilt}deg)`, opacity: 0.94 }} />;
+  }, [src, look, width, height, ink, labels]);
+  return (
+    <div style={{ position: "relative", width, height, transform: `rotate(${tilt}deg)` }}>
+      <canvas ref={ref} style={{ width, height, display: "block", opacity: 0.94 }} />
+      {labels.map((l, i) => {
+        // Chart lettering is mostly one size: lines are written at the usual
+        // height, a title bigger; never wider than the line it replaces.
+        const own = l.h > typical * 1.35 ? l.h : typical;
+        const boxW = l.w * width;
+        const bySize = own * height * 2;
+        // Short numbers (2, 8) keep the common size; words fit their line.
+        const size = Math.max(7, l.t.length < 3 ? bySize : Math.min(bySize, (boxW * 1.15 * 20) / Math.max(1, textWidth(l.t, fontStack, 20))));
+        return (
+          <span
+            key={i}
+            style={{
+              position: "absolute",
+              left: (l.x + l.w / 2) * width,
+              top: (l.y + l.h / 2) * height,
+              transform: "translate(-50%, -55%)",
+              fontFamily: fontStack,
+              fontSize: size,
+              lineHeight: 1,
+              color: ink,
+              whiteSpace: "nowrap",
+            }}
+          >
+            {l.t}
+          </span>
+        );
+      })}
+    </div>
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -270,8 +343,11 @@ export interface FigureViewProps {
   seed?: number;
 }
 
+const NO_LABELS: PictureLabel[] = [];
+
 function FigureViewImpl({ figure, width, height, ink, fontStack, fontSize, seed = 1 }: FigureViewProps) {
   const spec = useMemo(() => (figure.kind === "plot" ? parsePlot(figure.plot) : null), [figure.kind, figure.plot]);
+  const labels = useMemo(() => (figure.relabel ? parseLabels(figure.labels) : NO_LABELS), [figure.relabel, figure.labels]);
   if (figure.kind === "plot") {
     return spec ? <HandPlot spec={spec} width={width} height={height} ink={ink} fontStack={fontStack} fontSize={fontSize} /> : null;
   }
@@ -281,7 +357,7 @@ function FigureViewImpl({ figure, width, height, ink, fontStack, fontSize, seed 
   const w = Math.min(width, height * figure.aspect);
   return (
     <div style={{ width, height, display: "flex", justifyContent: "center", alignItems: "center" }}>
-      <InkPicture src={figure.src} look={figure.look} width={w} height={w / figure.aspect} ink={ink} tilt={tilt} />
+      <InkPicture src={figure.src} look={figure.look} width={w} height={w / figure.aspect} ink={ink} tilt={tilt} labels={labels} fontStack={fontStack} />
     </div>
   );
 }

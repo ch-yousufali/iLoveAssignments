@@ -22,6 +22,22 @@ export interface FigureAttrs {
   aspect: number;
   size: FigureSize;
   look: FigureLook;
+  /**
+   * Words read from a picture (JSON PictureLabel[]; "" = not read yet). The
+   * page rubs them out and writes them again in the chosen handwriting.
+   */
+  labels: string;
+  /** Rewrite the picture's words in handwriting (when any were read). */
+  relabel: boolean;
+}
+
+/** A word in a picture: its text and box, as fractions of the picture's size. */
+export interface PictureLabel {
+  t: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 export const FIGURE_SIZES: { id: FigureSize; label: string; width: number }[] = [
@@ -33,14 +49,15 @@ export const FIGURE_SIZES: { id: FigureSize; label: string; width: number }[] = 
 /** Graphs are drawn a little wider than tall, like on graph paper. */
 export const PLOT_ASPECT = 1.35;
 
-export const DEFAULT_FIGURE: FigureAttrs = { kind: "plot", plot: "", src: "", aspect: PLOT_ASPECT, size: "medium", look: "ink" };
+export const DEFAULT_FIGURE: FigureAttrs = { kind: "plot", plot: "", src: "", aspect: PLOT_ASPECT, size: "medium", look: "ink", labels: "", relabel: true };
 
 const registry = new Map<string, FigureAttrs>();
 
 /** The layout line for a figure: mark, key, width fraction and aspect. */
 export function figureLine(attrs: FigureAttrs): string {
   const content = attrs.kind === "plot" ? attrs.plot : attrs.src;
-  const key = `${attrs.kind[0]}${hashString(content).toString(36)}${attrs.look[0]}`;
+  const relabel = attrs.kind === "image" && attrs.relabel && attrs.labels.length > 2 ? `r${hashString(attrs.labels).toString(36)}` : "";
+  const key = `${attrs.kind[0]}${hashString(content).toString(36)}${attrs.look[0]}${relabel}`;
   registry.set(key, attrs);
   const width = FIGURE_SIZES.find((s) => s.id === attrs.size)?.width ?? 0.75;
   return `${FIGURE_MARK}${key}|${width}|${attrs.aspect.toFixed(4)}`;
@@ -48,6 +65,15 @@ export function figureLine(attrs: FigureAttrs): string {
 
 export function getFigure(key: string): FigureAttrs | undefined {
   return registry.get(key);
+}
+
+export function parseLabels(json: string): PictureLabel[] {
+  try {
+    const list = JSON.parse(json) as PictureLabel[];
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
 }
 
 export function parsePlot(json: string): PlotSpec | null {
@@ -215,4 +241,144 @@ export function htmlCodeToFigures(html: string): string {
     pre.replaceWith(figure);
   });
   return doc.body.innerHTML;
+}
+
+/**
+ * Reads the words in a picture (axis names, numbers, titles of a pasted
+ * graph) with OCR in the browser, so the page can write them in the
+ * chosen handwriting. The reader (tesseract.js) loads only when a picture
+ * is added. Each line of text becomes one label; a line the reader only
+ * partly understood, and sideways text, stay as they are in the picture.
+ */
+export async function readLabels(src: string): Promise<PictureLabel[]> {
+  // Read the cleaned picture: dark text on white, even from a dark-mode screenshot.
+  const clean = await inkPicture(src, "color");
+  const flat = document.createElement("canvas");
+  flat.width = clean.width;
+  flat.height = clean.height;
+  const ctx = flat.getContext("2d")!;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, flat.width, flat.height);
+  ctx.drawImage(clean, 0, 0);
+  const W = flat.width;
+  const H = flat.height;
+
+  const { createWorker, PSM } = await import("tesseract.js");
+  const worker = await createWorker("eng");
+  try {
+    // Sparse text: labels scattered around a chart, not paragraphs.
+    await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
+    const { data } = await worker.recognize(flat);
+    const words: Box[] = data.words
+      .filter((w) => w.confidence >= 55 && /[A-Za-z0-9]/.test(w.text) && w.bbox.y1 - w.bbox.y0 < H * 0.12 && w.bbox.y1 - w.bbox.y0 > 6)
+      .map((w) => ({ t: w.text, x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1 }));
+    if (!words.length) return [];
+    const heights = words.map((b) => b.y1 - b.y0).sort((a, b) => a - b);
+    const typical = heights[heights.length >> 1];
+    const parts = textParts(ctx, W, H, typical);
+    const inWord = (p: Box) => words.some((w) => near(w, p, 2));
+
+    // Words side by side on one line make one label ("Time (s)"). A line
+    // with unread letters touching it was misread: it is left alone.
+    const lines = groupLines(words, typical).filter(
+      (line) => !parts.some((p) => !inWord(p) && sameBand(p, line, typical) && gapBetween(p, line) < typical * 0.8),
+    );
+
+    // Lone numbers (0, 2, 4 on an axis) are too small for the page reader:
+    // text-sized marks it skipped are read one group at a time. Only
+    // numbers are kept, and letters stacked like sideways text are skipped.
+    const free = parts.filter((p) => !words.some((w) => near(w, p, typical * 0.3)));
+    const sideways = (p: Box) =>
+      free.filter((q) => q !== p && Math.abs(centerX(q) - centerX(p)) < typical * 0.6 && Math.abs(centerY(q) - centerY(p)) < typical * 1.6).length >= 1 &&
+      free.filter((q) => Math.abs(centerX(q) - centerX(p)) < typical * 0.6).length >= 3;
+    for (const group of groupLines(free.filter((p) => !sideways(p)), typical).slice(0, 80)) {
+      const pad = Math.round(typical * 0.4);
+      const scale = 64 / (group.y1 - group.y0);
+      const crop = document.createElement("canvas");
+      crop.width = Math.round((group.x1 - group.x0 + 2 * pad) * scale);
+      crop.height = Math.round((group.y1 - group.y0 + 2 * pad) * scale);
+      const c = crop.getContext("2d")!;
+      c.fillStyle = "#ffffff";
+      c.fillRect(0, 0, crop.width, crop.height);
+      c.drawImage(flat, group.x0 - pad, group.y0 - pad, group.x1 - group.x0 + 2 * pad, group.y1 - group.y0 + 2 * pad, 0, 0, crop.width, crop.height);
+      await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE });
+      const { data: one } = await worker.recognize(crop);
+      const text = one.text.trim().replace(/^-/, "−");
+      if (one.confidence >= 60 && /^[−+]?\d+(?:[.,]\d+)?%?$/.test(text)) lines.push({ ...group, t: text });
+    }
+
+    return lines.map((b) => ({ t: b.t, x: b.x0 / W, y: b.y0 / H, w: (b.x1 - b.x0) / W, h: (b.y1 - b.y0) / H }));
+  } finally {
+    await worker.terminate();
+  }
+}
+
+interface Box {
+  t: string;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+const centerX = (b: Box) => (b.x0 + b.x1) / 2;
+const centerY = (b: Box) => (b.y0 + b.y1) / 2;
+const near = (a: Box, b: Box, m: number) => a.x0 - m < b.x1 && b.x0 - m < a.x1 && a.y0 - m < b.y1 && b.y0 - m < a.y1;
+const sameBand = (a: Box, b: Box, typical: number) => Math.abs(centerY(a) - centerY(b)) < typical * 0.5;
+const gapBetween = (a: Box, b: Box) => Math.max(a.x0 - b.x1, b.x0 - a.x1, 0);
+
+/** Boxes on one text line, close together, joined left to right. */
+function groupLines(boxes: Box[], typical: number): Box[] {
+  const lines: Box[] = [];
+  for (const b of boxes.slice().sort((p, q) => p.x0 - q.x0)) {
+    const line = lines.find((l) => sameBand(l, b, typical) && gapBetween(l, b) < typical * 0.9);
+    if (line) {
+      line.t = line.t && b.t ? `${line.t} ${b.t}` : line.t || b.t;
+      line.x0 = Math.min(line.x0, b.x0);
+      line.y0 = Math.min(line.y0, b.y0);
+      line.x1 = Math.max(line.x1, b.x1);
+      line.y1 = Math.max(line.y1, b.y1);
+    } else lines.push({ ...b });
+  }
+  return lines;
+}
+
+/** Ink marks the size of a letter or digit (lines and shapes are too long or big). */
+function textParts(ctx: CanvasRenderingContext2D, W: number, H: number, typical: number): Box[] {
+  const px = ctx.getImageData(0, 0, W, H).data;
+  const ink = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i += 1) ink[i] = px[i * 4] + px[i * 4 + 1] + px[i * 4 + 2] < 420 ? 1 : 0;
+
+  const parts: Box[] = [];
+  const stack: number[] = [];
+  for (let start = 0; start < W * H; start += 1) {
+    if (!ink[start]) continue;
+    let x0 = W;
+    let y0 = H;
+    let x1 = 0;
+    let y1 = 0;
+    let count = 0;
+    ink[start] = 0;
+    stack.push(start);
+    while (stack.length) {
+      const p = stack.pop()!;
+      const x = p % W;
+      const y = (p - x) / W;
+      count += 1;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+      for (const q of [p - 1, p + 1, p - W, p + W]) {
+        if (q >= 0 && q < W * H && ink[q] && Math.abs((q % W) - x) <= 1) {
+          ink[q] = 0;
+          stack.push(q);
+        }
+      }
+    }
+    const h = y1 - y0 + 1;
+    const w = x1 - x0 + 1;
+    if (count >= 4 && h >= typical * 0.25 && h <= typical * 1.4 && w <= typical * 1.5) parts.push({ t: "", x0, y0, x1: x1 + 1, y1: y1 + 1 });
+  }
+  return parts;
 }
