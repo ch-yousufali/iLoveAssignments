@@ -3,6 +3,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { Slice } from "@tiptap/pm/model";
+import { NodeSelection } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
 import Table from "@tiptap/extension-table";
 import TableRow from "@tiptap/extension-table-row";
@@ -17,14 +18,19 @@ import ThemeToggle from "@/components/site/ThemeToggle";
 import PdfExportDialog from "./PdfExportDialog";
 import MoreMenu from "./MoreMenu";
 import PagePreview from "./PagePreview";
+import GraphDialog from "./GraphDialog";
+import { Figure, type FigureStorage } from "./FigureNode";
 import { getHandwritingFont, HANDWRITING_FONTS } from "@/lib/fonts";
 import { hashString, layoutContent, paginate, resetMeasurements, tabsToTable } from "@/lib/handwriting";
+import { DEFAULT_FIGURE, htmlCodeToFigures, importPicture, pictureFiles, type FigureAttrs } from "@/lib/figures";
 import { htmlMathToText } from "@/lib/latex";
-import { docToLayoutText, LatexMath, Marker, TextSize, textToDoc, Underline } from "@/lib/richtext";
+import { detectPlot, plotFromTable, type PlotSpec } from "@/lib/plot";
+import { docToLayoutText, LatexMath, Marker, Subscript, Superscript, TextSize, textToDoc, Underline } from "@/lib/richtext";
 import {
   DEFAULT_SETTINGS,
   baseFontSizePx,
   computeGeometry,
+  getInkColor,
   getPageFormat,
   getPaperTemplate,
   PAPER_TEMPLATES,
@@ -64,7 +70,10 @@ const EDITOR_EXTENSIONS = [
   Underline,
   Marker,
   TextSize,
+  Superscript,
+  Subscript,
   LatexMath,
+  Figure,
   // Ctrl+Shift+L / E / R, like Docs.
   TextAlign.configure({ types: ["heading", "paragraph"], alignments: ["left", "center", "right"] }),
   Table.configure({ resizable: false }),
@@ -84,6 +93,8 @@ export default function EditorWorkspace() {
   const [fontsReady, setFontsReady] = useState(false);
   const [pdfOpen, setPdfOpen] = useState(false);
   const [mobileView, setMobileView] = useState<"write" | "preview">("write");
+  // The graph maker: editing the figure at pos, or adding a new one.
+  const [graph, setGraph] = useState<{ pos: number | null; editing: FigureAttrs | null; prefill: PlotSpec | null } | null>(null);
 
   // Both render from the preview pages, which must be laid out (not
   // display:none, as on the phone Write tab) to be printed or captured.
@@ -109,9 +120,16 @@ export default function EditorWorkspace() {
       // formatted instead of as symbols; tab-separated rows become a table.
       // Math copied from a rendered chat answer (KaTeX / MathML) arrives as
       // written math instead of doubled symbols.
-      transformPastedHTML: htmlMathToText,
+      // Plotting code in a chat answer arrives as the graph it draws.
+      transformPastedHTML: (html) => htmlCodeToFigures(htmlMathToText(html)),
       handlePaste: (view, event) => {
         const data = event.clipboardData;
+        // A copied picture (Copy image, a screenshot) goes in as a figure.
+        const files = pictureFiles(data);
+        if (files.length && !data?.getData("text/plain").trim()) {
+          insertPictures(files, null);
+          return true;
+        }
         if (!data || data.getData("text/html")) return false;
         const text = data.getData("text/plain");
         if (!text) return false;
@@ -123,9 +141,85 @@ export default function EditorWorkspace() {
         view.dispatch(view.state.tr.replaceSelection(slice).scrollIntoView());
         return true;
       },
+      handleDrop: (view, event, _slice, moved) => {
+        const files = moved ? [] : pictureFiles(event.dataTransfer);
+        if (!files.length) return false;
+        event.preventDefault();
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
+        insertPictures(files, at ? at.pos : null);
+        return true;
+      },
     },
     onUpdate: ({ editor }) => setContent(docToLayoutText(editor.getJSON())),
   });
+
+  /** Where a new figure goes: after the block holding the cursor (or at pos). */
+  const figureSpot = (pos: number | null): number => {
+    if (!editor) return 0;
+    const $pos = pos === null ? editor.state.selection.$to : editor.state.doc.resolve(pos);
+    return $pos.depth >= 1 ? $pos.after(1) : $pos.pos;
+  };
+
+  const insertFigure = (attrs: FigureAttrs, pos: number | null) =>
+    editor?.chain().insertContentAt(figureSpot(pos), { type: "figure", attrs }).run();
+
+  // Late-bound: the paste and drop handlers above run after the editor exists.
+  async function insertPictures(files: File[], pos: number | null) {
+    for (const file of files) {
+      try {
+        const { src, aspect } = await importPicture(file);
+        insertFigure({ ...DEFAULT_FIGURE, kind: "image", src, aspect }, pos);
+      } catch {
+        // Not a readable picture: nothing to add.
+      }
+    }
+  }
+
+  /**
+   * The Graph button: edits a selected graph, or starts a new one from
+   * what is selected (equations, plotting code) or the table the cursor
+   * is in (its numbers become points).
+   */
+  const openGraph = () => {
+    if (!editor) return;
+    const { selection } = editor.state;
+    if (selection instanceof NodeSelection && selection.node.type.name === "figure") {
+      setGraph({ pos: selection.from, editing: selection.node.attrs as FigureAttrs, prefill: null });
+      return;
+    }
+    let prefill: PlotSpec | null = null;
+    const { $from } = selection;
+    for (let d = $from.depth; d > 0 && !prefill; d -= 1) {
+      const node = $from.node(d);
+      if (node.type.name !== "table") continue;
+      const rows: string[][] = [];
+      node.forEach((row) => {
+        const cells: string[] = [];
+        row.forEach((cell) => cells.push(cell.textContent));
+        rows.push(cells);
+      });
+      prefill = plotFromTable(rows);
+    }
+    if (!prefill && !selection.empty) prefill = detectPlot(editor.state.doc.textBetween(selection.from, selection.to, "\n"));
+    setGraph({ pos: null, editing: null, prefill });
+  };
+
+  const saveGraph = (attrs: FigureAttrs) => {
+    if (!editor || !graph) return;
+    if (graph.pos !== null) {
+      const { tr } = editor.state;
+      editor.view.dispatch(tr.setNodeMarkup(graph.pos, undefined, attrs));
+    } else {
+      insertFigure(attrs, null);
+    }
+    setGraph(null);
+    editor.commands.focus();
+  };
+
+  useEffect(() => {
+    if (!editor) return;
+    (editor.storage.figure as FigureStorage).onEdit = (pos, attrs) => setGraph({ pos, editing: attrs, prefill: null });
+  }, [editor]);
 
   const loadText = (text: string) => editor?.chain().setContent(textToDoc(text), true).focus("start").run();
 
@@ -196,11 +290,11 @@ export default function EditorWorkspace() {
       letterSpacing: settings.letterSpacing,
       wordSpacing: settings.wordSpacing,
       maxWidth: geometry.contentWidth,
-    }, font.alternates);
+    }, font.alternates, { lineHeight: geometry.lineHeight, linesPerPage: geometry.linesPerPage });
     // fontEpoch: not read here, but a font finishing loading changes every
     // measurement, so the layout must be redone.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fontsReady, fontEpoch, layoutText, font.stack, font.alternates, fontSizePx, settings.letterSpacing, settings.wordSpacing, geometry.contentWidth]);
+  }, [fontsReady, fontEpoch, layoutText, font.stack, font.alternates, fontSizePx, settings.letterSpacing, settings.wordSpacing, geometry.contentWidth, geometry.lineHeight, geometry.linesPerPage]);
 
   const pages = useMemo(() => paginate(lines, geometry.linesPerPage), [lines, geometry.linesPerPage]);
   const contentSeed = useMemo(() => hashString(layoutText), [layoutText]);
@@ -284,11 +378,11 @@ export default function EditorWorkspace() {
       {/* Google Docs-style layout: toolbar on top, text and preview side by side below. */}
       <div className="print-hide">
         <div className="hidden md:block">
-          <Toolbar settings={settings} onChange={handleSettingsChange} editor={editor} />
+          <Toolbar settings={settings} onChange={handleSettingsChange} editor={editor} onGraph={openGraph} />
         </div>
         {/* Phones: the same compact toolbar on both the Write and Preview tabs. */}
         <div className="md:hidden">
-          <Toolbar settings={settings} onChange={handleSettingsChange} editor={editor} phone />
+          <Toolbar settings={settings} onChange={handleSettingsChange} editor={editor} onGraph={openGraph} phone />
         </div>
       </div>
 
@@ -343,6 +437,17 @@ export default function EditorWorkspace() {
       </div>
 
       <SponsoredLink className="border-t border-stone-200 bg-white px-4 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 lg:hidden" />
+
+      {graph && (
+        <GraphDialog
+          editing={graph.editing}
+          prefill={graph.prefill}
+          ink={getInkColor(settings.inkColorId, settings.customInk).value}
+          fontStack={font.stack}
+          onClose={() => setGraph(null)}
+          onSave={saveGraph}
+        />
+      )}
 
       {pdfOpen && (
         <PdfExportDialog

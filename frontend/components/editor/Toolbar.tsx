@@ -26,6 +26,8 @@ interface ToolbarProps {
    * toolbar for tablets and up.
    */
   phone?: boolean;
+  /** Opens the graph maker (on the selected graph, if one is selected). */
+  onGraph: () => void;
 }
 
 /* ------------------------------------------------------------------ *
@@ -395,6 +397,15 @@ function AlignIcon({ path }: { path: string }) {
   );
 }
 
+function GraphIcon() {
+  return (
+    <svg {...ICON_PROPS} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+      <path d="M2.5 1.5v12h12" />
+      <path d="M4.5 11c2-6 4-7 5-4s2 2 4-4" />
+    </svg>
+  );
+}
+
 function TableIcon() {
   return (
     <svg {...ICON_PROPS} strokeWidth="1.4" className="shrink-0">
@@ -404,11 +415,13 @@ function TableIcon() {
   );
 }
 
-export default function Toolbar({ settings, onChange, editor, phone }: ToolbarProps) {
+export default function Toolbar({ settings, onChange, editor, phone, onGraph }: ToolbarProps) {
   const run = () => editor?.chain().focus();
   const markerColor = editor?.isActive("marker") ? MARKER_COLORS.find((c) => c.id === editor.getAttributes("marker").color) : undefined;
   const textSize = editor?.isActive("textSize") ? TEXT_SIZES.find((s) => s.id === editor.getAttributes("textSize").size) : undefined;
   const inTable = editor?.isActive("table") ?? false;
+  const onFigure = editor?.isActive("figure") ?? false;
+  const graphTitle = onFigure ? "Edit graph" : "Add a graph: from an equation, your readings, or a picture";
   const alignment =
     ALIGNMENTS.find((a) => a.id !== "left" && editor?.isActive({ textAlign: a.id })) ?? ALIGNMENTS[0];
 
@@ -693,6 +706,9 @@ export default function Toolbar({ settings, onChange, editor, phone }: ToolbarPr
           <Dropdown sheet={`${BAR_ICON} ${inTable ? "text-brand-700" : ""}`} title={inTable ? "Edit table" : "Insert table"} label={<TableIcon />}>
             {tableMenu}
           </Dropdown>
+          <IconButton size={BAR_ICON} title={onFigure ? "Edit graph" : "Add a graph"} active={onFigure} onClick={onGraph}>
+            <GraphIcon />
+          </IconButton>
         </div>
         <div className="flex items-center justify-around px-2 pb-1">
           <Dropdown
@@ -834,6 +850,17 @@ export default function Toolbar({ settings, onChange, editor, phone }: ToolbarPr
       >
         {tableMenu}
       </Dropdown>
+
+      <button
+        type="button"
+        title={graphTitle}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={onGraph}
+        className={`${BUTTON} gap-1.5 ${onFigure ? "bg-brand-50 text-brand-700" : ""}`}
+      >
+        <GraphIcon />
+        Graph
+      </button>
 
       <Divider />
 

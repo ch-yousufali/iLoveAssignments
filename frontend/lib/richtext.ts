@@ -21,14 +21,20 @@ import {
   SIZE_OFF,
   sizeOn,
   splitStyles,
+  SUB_OFF,
+  SUB_ON,
+  SUP_OFF,
+  SUP_ON,
   TABLE_SEPARATOR,
   TEXT_SIZES,
   UNDERLINE_OFF,
   UNDERLINE_ON,
   type InkStyle,
 } from "./handwriting";
-import { convertLatex, latexToText } from "./latex";
+import { figureLine, PLOT_ASPECT, type FigureAttrs } from "./figures";
+import { convertLatex, latexToText, scriptRuns } from "./latex";
 import { normalizeContent } from "./markdown";
+import { findPlotCode, type PlotSpec } from "./plot";
 
 /* ------------------------------------------------------------------ *
  * Editor marks
@@ -94,9 +100,39 @@ export const TextSize = Mark.create({
   },
 });
 
+/** Raised text (x², 10⁻³); Ctrl+. like Docs. */
+export const Superscript = Mark.create({
+  name: "superscript",
+  excludes: "subscript",
+  parseHTML() {
+    return [{ tag: "sup" }, { style: "vertical-align", getAttrs: (value) => (value === "super" ? null : false) }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ["sup", HTMLAttributes, 0];
+  },
+  addKeyboardShortcuts() {
+    return { "Mod-.": () => this.editor.commands.toggleMark(this.name) };
+  },
+});
+
+/** Lowered text (H₂O, xᵢ); Ctrl+, like Docs. */
+export const Subscript = Mark.create({
+  name: "subscript",
+  excludes: "superscript",
+  parseHTML() {
+    return [{ tag: "sub" }, { style: "vertical-align", getAttrs: (value) => (value === "sub" ? null : false) }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ["sub", HTMLAttributes, 0];
+  },
+  addKeyboardShortcuts() {
+    return { "Mod-,": () => this.editor.commands.toggleMark(this.name) };
+  },
+});
+
 /**
  * LaTeX math turns into written math as soon as it is closed: typing
- * "$x^2$" leaves "x²", "\(\frac{1}{2}\)" leaves "½".
+ * "$x^2$" leaves "x²" (a raised 2), "\(\frac{1}{2}\)" leaves "½".
  */
 export const LatexMath = Extension.create({
   name: "latexMath",
@@ -105,7 +141,12 @@ export const LatexMath = Extension.create({
       new InputRule({
         find,
         handler: ({ state, range, match }) => {
-          state.tr.insertText(latexToText(match[1]), range.from, range.to);
+          const { schema } = state;
+          const here = state.doc.resolve(range.from).marks();
+          const nodes = scriptRuns(latexToText(match[1]).replace(/\n+/g, " ")).map(({ text, script }) =>
+            schema.text(text, script ? [...here, schema.marks[script > 0 ? "superscript" : "subscript"].create()] : here),
+          );
+          state.tr.replaceWith(range.from, range.to, nodes);
         },
       });
     // Same rule as convertLatex: "$5 and $" (a price) is not math.
@@ -144,6 +185,9 @@ function inlineText(nodes: JSONContent[] | undefined, inCell: boolean): string {
         const i = MARKER_COLORS.findIndex((c) => c.id === mark.attrs?.color);
         open += markerOn(Math.max(0, i));
         close = MARKER_OFF + close;
+      } else if (mark.type === "superscript" || mark.type === "subscript") {
+        open += mark.type === "superscript" ? SUP_ON : SUB_ON;
+        close = (mark.type === "superscript" ? SUP_OFF : SUB_OFF) + close;
       } else if (mark.type === "textSize") {
         const i = TEXT_SIZES.findIndex((s) => s.id === mark.attrs?.size);
         if (i >= 0) {
@@ -201,6 +245,12 @@ function blockLines(node: JSONContent): string[] {
       });
     case "table":
       return tableLines(node);
+    case "figure": {
+      // A picture still being copied in has nothing to draw yet.
+      const attrs = node.attrs as FigureAttrs;
+      const ready = attrs.kind === "plot" ? !!attrs.plot : attrs.src.startsWith("data:");
+      return ready ? [figureLine(attrs)] : [];
+    }
     default:
       return node.content ? node.content.flatMap(blockLines) : [];
   }
@@ -226,6 +276,7 @@ function marksFor(style: InkStyle): JSONContent["marks"] {
   if (style.underline) marks.push({ type: "underline" });
   if (style.marker >= 0) marks.push({ type: "marker", attrs: { color: MARKER_COLORS[style.marker].id } });
   if (style.size >= 0) marks.push({ type: "textSize", attrs: { size: TEXT_SIZES[style.size].id } });
+  if (style.script) marks.push({ type: style.script > 0 ? "superscript" : "subscript" });
   return marks.length ? marks : undefined;
 }
 
@@ -264,7 +315,31 @@ function tableNode(block: string[]): JSONContent {
   };
 }
 
+/** A graph drawn from a description (see lib/plot). */
+export function plotNode(spec: PlotSpec): JSONContent {
+  return { type: "figure", attrs: { kind: "plot", plot: JSON.stringify(spec), src: "", aspect: PLOT_ASPECT, size: "medium", look: "ink" } };
+}
+
+/**
+ * Plain or markdown text as editor blocks. Plotting code in a pasted chat
+ * answer (matplotlib) becomes the graph it would draw, not lines of code.
+ */
 export function textToDoc(text: string): JSONContent {
+  const raw = text.replace(/\r\n/g, "\n").split("\n");
+  const code = findPlotCode(raw);
+  if (code.length === 0) return textBlocks(text);
+  const blocks: JSONContent[] = [];
+  let at = 0;
+  for (const { start, end, spec } of code) {
+    if (start > at) blocks.push(...(textBlocks(raw.slice(at, start).join("\n")).content ?? []));
+    blocks.push(plotNode(spec));
+    at = end;
+  }
+  if (at < raw.length) blocks.push(...(textBlocks(raw.slice(at).join("\n")).content ?? []));
+  return { type: "doc", content: blocks };
+}
+
+function textBlocks(text: string): JSONContent {
   const lines = normalizeContent(convertLatex(text)).replace(/\r\n/g, "\n").split("\n");
   const blocks: JSONContent[] = [];
   for (let i = 0; i < lines.length; ) {

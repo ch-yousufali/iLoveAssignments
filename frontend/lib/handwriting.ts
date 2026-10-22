@@ -18,9 +18,25 @@ export interface TableRow {
   header: boolean; // part of the header row
 }
 
-export type Row = string | TableRow;
+/**
+ * One ruled line of the space a figure (graph or picture) takes up. The
+ * figure is drawn once, over all its rows, from the row with part 0.
+ */
+export interface FigureRow {
+  kind: "figure";
+  key: string; // registry key (lib/figures)
+  width: number; // px, the drawn width
+  part: number; // 0 = first row of the figure
+  rows: number; // rows the figure takes up
+}
 
-export const isTableRow = (row: Row): row is TableRow => typeof row !== "string";
+export type Row = string | TableRow | FigureRow;
+
+export const isTableRow = (row: Row): row is TableRow => typeof row !== "string" && row.kind === "table";
+export const isFigureRow = (row: Row): row is FigureRow => typeof row !== "string" && row.kind === "figure";
+
+/** Starts a figure line in the layout text: mark, key, width fraction, aspect. */
+export const FIGURE_MARK = "\u0018";
 
 /** Horizontal space between a cell border and its text, in px. */
 export const TABLE_CELL_PAD = 6;
@@ -48,8 +64,14 @@ export const UNDERLINE_ON = "\u000e";
 export const UNDERLINE_OFF = "\u000f";
 const MARKER_ON_BASE = 0x11; // + index into MARKER_COLORS (\u0011-\u0014)
 const SIZE_ON_BASE = 0x15; // + index into TEXT_SIZES (\u0015-\u0017)
+// \u0018 is FIGURE_MARK (a whole line, never inside text).
+/** Raised (x²) and lowered (H₂O) text: small, in the same handwriting. */
+export const SUP_ON = "\u001a";
+export const SUP_OFF = "\u001b";
+export const SUB_ON = "\u001c";
+export const SUB_OFF = "\u001d";
 
-const CONTROL_CLASS = "\u0001\u0002\u0004-\u0008\u000e\u000f\u0011-\u0017";
+const CONTROL_CLASS = "\u0001\u0002\u0004-\u0008\u000e\u000f\u0011-\u0017\u001a-\u001d";
 const NON_CONTROL = new RegExp(`[^${CONTROL_CLASS}]`, "g");
 const EDGE_CONTROLS = `[${CONTROL_CLASS}]*`;
 
@@ -84,22 +106,30 @@ export interface InkStyle {
   underline: boolean;
   marker: number; // index into MARKER_COLORS, -1 = pen
   size: number; // index into TEXT_SIZES, -1 = normal
+  script: number; // 1 = raised (superscript), -1 = lowered (subscript), 0 = on the line
 }
 
-export const PLAIN_STYLE: InkStyle = { bold: false, underline: false, marker: -1, size: -1 };
+export const PLAIN_STYLE: InkStyle = { bold: false, underline: false, marker: -1, size: -1, script: 0 };
 
-export const sizeScale = (style: InkStyle): number => (style.size < 0 ? 1 : TEXT_SIZES[style.size].scale);
+/** Raised and lowered text is written this much smaller. */
+export const SCRIPT_SCALE = 0.62;
+
+export const sizeScale = (style: InkStyle): number =>
+  (style.size < 0 ? 1 : TEXT_SIZES[style.size].scale) * (style.script ? SCRIPT_SCALE : 1);
 
 /** The style after a control character, or null for an ordinary character. */
 function applyControl(style: InkStyle, ch: string): InkStyle | null {
   const code = ch.charCodeAt(0);
-  if (code > 0x17) return null; // fast path: every ordinary character
+  if (code > 0x1d) return null; // fast path: every ordinary character
   if (ch === BOLD_ON) return { ...style, bold: true };
   if (ch === BOLD_OFF) return { ...style, bold: false };
   if (ch === UNDERLINE_ON) return { ...style, underline: true };
   if (ch === UNDERLINE_OFF) return { ...style, underline: false };
   if (ch === MARKER_OFF) return { ...style, marker: -1 };
   if (ch === SIZE_OFF) return { ...style, size: -1 };
+  if (ch === SUP_ON) return { ...style, script: 1 };
+  if (ch === SUB_ON) return { ...style, script: -1 };
+  if (ch === SUP_OFF || ch === SUB_OFF) return { ...style, script: 0 };
   if (ch === TALL_SPACER || ch === ALIGN_CENTER || ch === ALIGN_RIGHT) return style;
   if (code >= MARKER_ON_BASE && code < MARKER_ON_BASE + MARKER_COLORS.length) return { ...style, marker: code - MARKER_ON_BASE };
   if (code >= SIZE_ON_BASE && code < SIZE_ON_BASE + TEXT_SIZES.length) return { ...style, size: code - SIZE_ON_BASE };
@@ -120,7 +150,10 @@ export function encodeStyles(content: string): string {
       const i = TEXT_SIZES.findIndex((s) => s.id === id.toLowerCase());
       return i < 0 ? tag : String.fromCharCode(SIZE_ON_BASE + i);
     })
-    .replace(/\[\/size\]/gi, SIZE_OFF);
+    .replace(/\[\/size\]/gi, SIZE_OFF)
+    // HTML-style tags some chats write in plain text: x<sup>2</sup>, H<sub>2</sub>O.
+    .replace(/<sup>([\s\S]*?)<\/sup>/gi, `${SUP_ON}$1${SUP_OFF}`)
+    .replace(/<sub>([\s\S]*?)<\/sub>/gi, `${SUB_ON}$1${SUB_OFF}`);
 }
 
 function advanceStyle(style: InkStyle, text: string): InkStyle {
@@ -134,7 +167,8 @@ function openStyle(style: InkStyle): string {
     (style.bold ? BOLD_ON : "") +
     (style.underline ? UNDERLINE_ON : "") +
     (style.marker >= 0 ? String.fromCharCode(MARKER_ON_BASE + style.marker) : "") +
-    (style.size >= 0 ? String.fromCharCode(SIZE_ON_BASE + style.size) : "")
+    (style.size >= 0 ? String.fromCharCode(SIZE_ON_BASE + style.size) : "") +
+    (style.script > 0 ? SUP_ON : style.script < 0 ? SUB_ON : "")
   );
 }
 
@@ -436,6 +470,8 @@ export function layoutContent(
   content: string,
   options: WrapOptions,
   alternates?: Record<string, string[]>,
+  /** Ruling gap and rows per page, to size figures on the lines. */
+  page: { lineHeight: number; linesPerPage: number } = { lineHeight: 30, linesPerPage: 30 },
 ): Row[] {
   const lines = content.replace(/\r\n/g, "\n").split("\n");
   const rows: Row[] = [];
@@ -452,7 +488,10 @@ export function layoutContent(
   };
 
   for (let i = 0; i < lines.length; ) {
-    if (isTableLine(lines[i])) {
+    if (lines[i].startsWith(FIGURE_MARK)) {
+      flush();
+      rows.push(...layoutFigure(lines[i++], options.maxWidth, page.lineHeight, page.linesPerPage));
+    } else if (isTableLine(lines[i])) {
       const block: string[] = [];
       while (i < lines.length && isTableLine(lines[i])) block.push(lines[i++]);
       flush();
@@ -463,6 +502,25 @@ export function layoutContent(
   }
   flush();
   return rows;
+}
+
+/**
+ * A figure takes whole ruled lines: as many as its height needs (plus a
+ * little air), never more than fit on a page; a figure too tall for that
+ * is drawn narrower so it still fits.
+ */
+function layoutFigure(line: string, maxWidth: number, lineHeight: number, linesPerPage: number): FigureRow[] {
+  const [key, frac, ratio] = line.slice(1).split("|");
+  const aspect = parseFloat(ratio) || 1.35;
+  const maxRows = Math.max(3, linesPerPage - 1);
+  let width = maxWidth * Math.min(1, parseFloat(frac) || 0.75);
+  let rows = Math.ceil((width / aspect) / lineHeight + 0.6);
+  if (rows > maxRows) {
+    rows = maxRows;
+    width = Math.min(width, (rows - 0.6) * lineHeight * aspect);
+  }
+  rows = Math.max(3, rows);
+  return Array.from({ length: rows }, (_, part) => ({ kind: "figure", key, width, part, rows }));
 }
 
 /**
@@ -482,7 +540,8 @@ export function tabsToTable(pasted: string): string | null {
  * Splits rows into pages of at most linesPerPage rows. Text flows line by
  * line; a table row's wrapped lines stay together, and the header row
  * travels with the first body row, so a page never ends on a lone header or
- * half a cell. A tall row stays with the spacer above it. (A block taller
+ * half a cell. A tall row stays with the spacer above it, and a figure's
+ * rows stay together. (A block taller
  * than a whole page still splits.)
  */
 export function paginate(lines: Row[], linesPerPage: number): Page[] {
@@ -491,7 +550,7 @@ export function paginate(lines: Row[], linesPerPage: number): Page[] {
   const blocks: Row[][] = [];
   for (const row of lines) {
     const last = blocks[blocks.length - 1];
-    if ((isTableRow(row) && !row.top) || (last && last[last.length - 1] === TALL_SPACER)) last.push(row);
+    if ((isTableRow(row) && !row.top) || (isFigureRow(row) && row.part > 0) || (last && last[last.length - 1] === TALL_SPACER)) last.push(row);
     else blocks.push([row]);
   }
   for (let b = blocks.length - 2; b >= 0; b -= 1) {

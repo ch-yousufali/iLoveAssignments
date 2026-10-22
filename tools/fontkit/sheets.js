@@ -40,7 +40,41 @@ export const SHEETS = [
         "½¼¾∛⁰¹⁴ⁿ⁻₀₁₂←↔⇒⇔⇌↑↓⟨⟩‖′″…ℝℕℤ~^`",
     ),
   },
+  {
+    id: 4,
+    title: "More maths: logic, sets, brackets and arrows",
+    cells: cells(
+      "ιουϑϕϵ" +
+        "∯∰∄¬∧∨⊕⊗⊙⊖⊘⊄⊊⊋⊢⊨≺≻≲≳≃≐≜≰≱⌊⌋⌈⌉∣∤ℂℚℙ∁ℵℜℑ℘∡⋯⋮⋱∗⋆†‡∎□■◇★✓✗" +
+        "⇐⇑⇓↦↗↘↖↙↺↻⟶⟹↪⇋⇀",
+    ),
+  },
+  {
+    id: 5,
+    title: "Science, money, punctuation, small numbers and letters",
+    // Small raised / lowered characters: write them small, high (²) or low (₂).
+    cells: cells(
+      "µÅ℃℉‰№" +
+        "₹₨€£¥¢₩₽₿" +
+        "“”‘’«»¿¡§¶©®™•–—" +
+        "⁵⁶⁷⁸⁹⁺⁼⁽⁾ⁱˣʸᵗ" +
+        "₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₙᵢⱼₖₘₜ" +
+        "⅓⅔⅛⅜⅝⅞⅕",
+    ),
+  },
 ];
+
+// One box per character across all sheets (variants aside).
+{
+  const seen = new Set();
+  for (const s of SHEETS) {
+    for (const { char, variant } of s.cells) {
+      const key = `${char}#${variant}`;
+      if (seen.has(key)) throw new Error(`"${char}" is on two sheets`);
+      seen.add(key);
+    }
+  }
+}
 
 export const COLS = 10;
 export const ROWS = 9;

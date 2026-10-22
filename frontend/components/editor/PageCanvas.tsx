@@ -4,6 +4,7 @@ import { memo, useMemo } from "react";
 import type { Page } from "@/lib/handwriting";
 import {
   generateGlyphs,
+  isFigureRow,
   isTableRow,
   MARKER_COLORS,
   markerStrokePx,
@@ -18,7 +19,9 @@ import {
   type Row,
   type TableRow,
 } from "@/lib/handwriting";
+import { getFigure } from "@/lib/figures";
 import { getHandwritingFont } from "@/lib/fonts";
+import { FigureView } from "./FigureView";
 import {
   baseFontSizePx,
   computeRuleYPositions,
@@ -211,7 +214,10 @@ function HandwrittenLine({
     const css: React.CSSProperties = {};
     // line-height 0: bigger or smaller text keeps the row's baseline, so it
     // still sits on the rule (tall text writes up into the row above).
-    if (style.size >= 0) Object.assign(css, { fontSize: `${size}px`, lineHeight: 0 });
+    if (style.size >= 0 || style.script) Object.assign(css, { fontSize: `${size}px`, lineHeight: 0 });
+    // Raised / lowered: smaller, moved off the line (relative, so the
+    // per-letter transforms of natural variation still apply).
+    if (style.script) Object.assign(css, { position: "relative", top: `${style.script > 0 ? -fontSize * 0.42 : fontSize * 0.16}px` });
     if (style.marker >= 0) {
       // Felt-tip marker: solid, even ink and a broad stroke. The stroke is
       // added to the letter spacing so thick letters do not run together.
@@ -411,6 +417,28 @@ function PageCanvasImpl({ page, geometry, settings, contentSeed }: PageCanvasPro
           fontStack: font.stack,
           naturalVariation: settings.naturalVariation,
         };
+
+        if (isFigureRow(row)) {
+          const figure = getFigure(row.key);
+          // Drawn once, from its first row, over all the lines it takes up.
+          if (!figure || (row.part > 0 && rowIndex > 0)) return null;
+          const pad = geometry.lineHeight * 0.3;
+          const height = (row.rows - row.part) * geometry.lineHeight - 2 * pad;
+          return (
+            <div
+              key={rowIndex}
+              style={{
+                position: "absolute",
+                top: top + pad,
+                left: geometry.contentLeft + (geometry.contentWidth - row.width) / 2,
+                width: row.width,
+                height,
+              }}
+            >
+              <FigureView figure={figure} width={row.width} height={height} ink={ink.value} fontStack={font.stack} fontSize={fontSize} seed={seed} />
+            </div>
+          );
+        }
 
         if (isTableRow(row)) {
           return row.cells.map((cell, c) =>
