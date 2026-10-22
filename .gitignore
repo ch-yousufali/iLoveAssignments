@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Next.js (dev server uses .next, build checks use .next-check)
+.next/
+.next-*/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# Generated media (rebuilt by tools/promo)
+tools/promo/soundtrack.wav
+*.mp4
+
+# Fontkit build output
+tools/fontkit/out/
+tools/fontkit/test/out/
+tools/fontkit/work/
+
+# OS / editor
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp

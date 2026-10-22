@@ -1,0 +1,178 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>iLoveAssignments promo</title>
+<style>
+@font-face{font-family:Inter;src:url(../../frontend/public/fonts/inter.woff2);font-weight:100 900}
+@font-face{font-family:Genius;src:url(../../frontend/public/fonts/team/genius-font.woff2)}
+:root{--bg:#faf7f5;--ink:#1f1a1a;--muted:#7f7571;--coral:#e5484d;--line:#e9e2de}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);font-family:Inter,sans-serif;color:var(--ink)}
+.stage{position:relative;width:1920px;height:1080px;overflow:hidden;
+  background:radial-gradient(1200px 700px at 85% 10%,#fde8e8 0,transparent 60%),radial-gradient(900px 600px at 0% 100%,#f3ece8 0,transparent 60%),var(--bg)}
+.scene{position:absolute;inset:0;opacity:0}
+.abs{position:absolute}
+.kicker{font-size:22px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--coral)}
+.h{font-size:76px;font-weight:800;letter-spacing:-.03em;line-height:1.04}
+.sub{font-size:30px;color:var(--muted);line-height:1.45;max-width:640px}
+.card{background:#fff;border-radius:22px;box-shadow:0 2px 6px rgba(31,26,26,.06),0 30px 80px rgba(31,26,26,.16);overflow:hidden}
+.browser{border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 2px 6px rgba(31,26,26,.06),0 40px 100px rgba(31,26,26,.22)}
+.browser .bar{height:44px;background:#f4efec;display:flex;align-items:center;gap:9px;padding:0 18px;border-bottom:1px solid var(--line)}
+.browser .bar i{width:13px;height:13px;border-radius:50%;display:block}
+.browser .url{margin-left:18px;height:26px;flex:0 0 420px;border-radius:8px;background:#fff;font-size:14px;color:var(--muted);display:flex;align-items:center;padding:0 12px}
+.browser img{display:block;width:100%}
+.crop{overflow:hidden;background:#fff}
+.crop img{display:block;width:100%}
+.label{font-size:20px;font-weight:600;color:var(--muted);margin-top:16px;text-align:center}
+.phone{width:372px;height:780px;border-radius:56px;background:#111;padding:14px;box-shadow:0 40px 100px rgba(31,26,26,.28)}
+.phone .screen{width:100%;height:100%;border-radius:44px;overflow:hidden;background:#fff}
+.phone img{width:100%;display:block}
+.logo{display:flex;align-items:center;font-weight:800;letter-spacing:-.03em}
+.heart{display:inline-block;color:var(--coral);transform-origin:50% 60%}
+.swatch{width:58px;height:58px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.pill{display:inline-flex;align-items:center;gap:12px;padding:14px 26px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:24px;font-weight:600}
+.pill b{color:var(--coral)}
+.cta{display:inline-block;background:#d93a40;color:#fff;font-weight:700;font-size:30px;padding:22px 46px;border-radius:16px;box-shadow:0 14px 40px rgba(217,58,64,.35)}
+.hand{font-family:Genius,cursive;color:#1e3a8a}
+</style></head>
+<body><div class="stage" id="stage">
+
+<!-- S1 logo -->
+<section class="scene" id="s1">
+  <div class="abs" id="s1logo" style="left:0;right:0;top:360px;display:flex;justify-content:center">
+    <div class="logo" style="font-size:132px">i<svg class="heart" id="s1heart" viewBox="0 0 24 24" style="width:1.05em;height:1.05em;margin:0 .1em" fill="currentColor"><path d="M12 20.6c-.3 0-.6-.1-.8-.3C7.3 17 3 13.3 3 8.8 3 6.1 5.1 4 7.7 4c1.7 0 3.3.9 4.3 2.3C13 4.9 14.6 4 16.3 4 18.9 4 21 6.1 21 8.8c0 4.5-4.3 8.2-8.2 11.5-.2.2-.5.3-.8.3Z"/></svg>Assignments</div>
+  </div>
+  <div class="abs sub" id="s1tag" style="left:0;right:0;top:590px;text-align:center;max-width:none;font-size:40px;color:var(--ink);font-weight:500">Turn typed text into real handwritten pages.</div>
+  <div class="abs hand" id="s1hand" style="left:0;right:0;top:680px;text-align:center;font-size:54px">in seconds, for free</div>
+</section>
+
+<!-- S2 paste -->
+<section class="scene" id="s2">
+  <div class="abs" id="s2text" style="left:110px;top:300px;width:560px">
+    <div class="kicker">Step 1</div>
+    <div class="h" style="margin-top:18px">Paste<br>anything.</div>
+    <div class="sub" style="margin-top:26px">Notes from ChatGPT, Claude, DeepSeek or your own typing. Headings, bold and tables are understood automatically.</div>
+  </div>
+  <div class="abs browser" id="s2shot" style="left:720px;top:150px;width:1440px">
+    <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><div class="url">iloveassignments / editor</div></div>
+    <img src="assets/editor.png">
+  </div>
+</section>
+
+<!-- S3 fonts -->
+<section class="scene" id="s3">
+  <div class="abs" id="s3text" style="left:0;right:0;top:90px;text-align:center">
+    <div class="kicker">Step 2</div>
+    <div class="h" style="margin-top:16px;font-size:68px">Handwriting from real notes.</div>
+    <div class="sub" style="margin:18px auto 0;max-width:none">Our own fonts, digitised from our team's notebooks, with natural letter variation.</div>
+  </div>
+  <div class="abs" id="s3a" style="left:130px;top:420px;width:530px"><div class="card crop" style="height:330px"><img src="assets/font-genius-font.png" style="width:175%;max-width:none;margin:-150px 0 0 -15%"></div><div class="label">Genius Font</div></div>
+  <div class="abs" id="s3b" style="left:695px;top:420px;width:530px"><div class="card crop" style="height:330px"><img src="assets/font-font-001.png" style="width:175%;max-width:none;margin:-150px 0 0 -15%"></div><div class="label">Font 001</div></div>
+  <div class="abs" id="s3c" style="left:1260px;top:420px;width:530px"><div class="card crop" style="height:330px"><img src="assets/font-font-002.png" style="width:175%;max-width:none;margin:-150px 0 0 -15%"></div><div class="label">Font 002</div></div>
+</section>
+
+<!-- S4 tables + ink -->
+<section class="scene" id="s4">
+  <div class="abs" id="s4card" style="left:100px;top:290px;width:940px"><div class="card crop" style="height:370px"><img src="assets/table.png" style="width:118%;max-width:none;margin:-170px 0 0 -4%"></div></div>
+  <div class="abs" id="s4text" style="left:1110px;top:250px;width:700px">
+    <div class="kicker">Step 3</div>
+    <div class="h" style="margin-top:18px">Tables, bold<br>and real inks.</div>
+    <div class="sub" style="margin-top:26px">Hand-drawn table borders, 19 pen colours and a custom ink picker.</div>
+    <div id="s4sw" style="display:flex;gap:18px;margin-top:44px">
+      <div class="swatch" style="background:#1e3a8a"></div><div class="swatch" style="background:#1f2430"></div><div class="swatch" style="background:#0e7490"></div><div class="swatch" style="background:#704214"></div><div class="swatch" style="background:#b91c1c"></div><div class="swatch" style="background:#5b21b6"></div><div class="swatch" style="background:#166534"></div>
+    </div>
+  </div>
+</section>
+
+<!-- S5 phone -->
+<section class="scene" id="s5">
+  <div class="abs" id="s5text" style="left:130px;top:330px;width:700px">
+    <div class="kicker">Anywhere</div>
+    <div class="h" style="margin-top:18px">Made for<br>your phone.</div>
+    <div class="sub" style="margin-top:26px">Write on one tab, preview on the other. Light and dark mode included.</div>
+  </div>
+  <div class="abs phone" id="s5p1" style="left:930px;top:150px"><div class="screen"><img src="assets/phone-write.png"></div></div>
+  <div class="abs phone" id="s5p2" style="left:1380px;top:150px"><div class="screen"><img src="assets/phone-preview.png"></div></div>
+</section>
+
+<!-- S6 pdf -->
+<section class="scene" id="s6">
+  <div class="abs browser" id="s6bg" style="left:120px;top:120px;width:1680px;filter:blur(6px) saturate(.6);opacity:.28">
+    <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+    <img src="assets/editor-dark.png">
+  </div>
+  <div class="abs" id="s6text" style="left:0;right:0;top:110px;text-align:center">
+    <div class="kicker">Step 4</div>
+    <div class="h" style="margin-top:16px;font-size:68px">Print-ready PDF in seconds.</div>
+  </div>
+  <div class="abs card crop" id="s6dlg" style="left:510px;top:360px;width:900px;height:182px"><img src="assets/pdf-dialog.png" style="width:100%;display:block"></div>
+  <div class="abs" id="s6file" style="left:0;right:0;top:620px;display:flex;justify-content:center"><div class="card" style="display:flex;align-items:center;gap:22px;padding:26px 36px;border-radius:20px"><div style="width:64px;height:80px;border-radius:10px;background:#fde8e8;color:#d93a40;font-weight:800;font-size:20px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px">PDF</div><div><div style="font-size:28px;font-weight:700">handwritten-pages.pdf</div><div style="font-size:22px;color:#7f7571;margin-top:6px">A4 · ready to print or submit</div></div><div style="margin-left:30px;width:52px;height:52px;border-radius:50%;background:#16a34a;color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center">&#10003;</div></div></div>
+  <div class="abs" id="s6priv" style="left:0;right:0;top:930px;text-align:center"><span class="pill"><b>&#9679;</b> Private by design: your text never leaves your device</span></div>
+</section>
+
+<!-- S7 end -->
+<section class="scene" id="s7">
+  <div class="abs" id="s7logo" style="left:0;right:0;top:300px;display:flex;justify-content:center">
+    <div class="logo" style="font-size:110px">i<svg class="heart" id="s7heart" viewBox="0 0 24 24" style="width:1.05em;height:1.05em;margin:0 .1em" fill="currentColor"><path d="M12 20.6c-.3 0-.6-.1-.8-.3C7.3 17 3 13.3 3 8.8 3 6.1 5.1 4 7.7 4c1.7 0 3.3.9 4.3 2.3C13 4.9 14.6 4 16.3 4 18.9 4 21 6.1 21 8.8c0 4.5-4.3 8.2-8.2 11.5-.2.2-.5.3-.8.3Z"/></svg>Assignments</div>
+  </div>
+  <div class="abs" id="s7pills" style="left:0;right:0;top:500px;display:flex;justify-content:center;gap:18px">
+    <span class="pill">Free</span><span class="pill">No sign-up</span><span class="pill">Runs in your browser</span>
+  </div>
+  <div class="abs" id="s7cta" style="left:0;right:0;top:650px;text-align:center"><span class="cta">Start writing</span></div>
+</section>
+
+</div>
+<script>
+// Timeline: [id, start, end] in seconds; scenes crossfade over FADE.
+const SCENES = [["s1",0,4.2],["s2",4,9.7],["s3",9.5,15.2],["s4",15,19.7],["s5",19.5,24.2],["s6",24,27.7],["s7",27.5,30]];
+const FADE = 0.45;
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const ease = (v) => 1 - Math.pow(1 - clamp(v), 3);           // easeOutCubic
+const back = (v) => { v = clamp(v); const c = 1.6; return 1 + (c + 1) * Math.pow(v - 1, 3) + c * Math.pow(v - 1, 2); };
+const $ = (id) => document.getElementById(id);
+/** Element enters at time a (seconds) over d: fade + rise. */
+function enter(id, t, a, d = 0.7, dy = 40, scale0 = 1) {
+  const p = ease((t - a) / d);
+  const s = scale0 + (1 - scale0) * p;
+  $(id).style.opacity = p;
+  $(id).style.transform = `translateY(${(1 - p) * dy}px) scale(${s})`;
+}
+function beat(id, t, a) {
+  // pop in, then two beats
+  const k = t - a;
+  let s = k < 0 ? 0 : k < 0.5 ? back(k / 0.5) : 1;
+  const b = k - 0.7;
+  if (b > 0 && b < 0.9) s *= 1 + 0.18 * Math.sin(Math.PI * clamp(b / 0.3)) * (b < 0.3 ? 1 : 0) + 0.12 * Math.sin(Math.PI * clamp((b - 0.4) / 0.3)) * (b >= 0.4 && b < 0.7 ? 1 : 0);
+  $(id).style.transform = `scale(${s})`;
+}
+window.renderAt = function (t) {
+  for (const [id, a, b] of SCENES) {
+    const o = Math.min(clamp((t - a) / FADE + (a === 0 ? 1 : 0)), clamp((b - t) / FADE + (b === 30 ? 1 : 0)));
+    $(id).style.opacity = o;
+  }
+  // S1
+  enter("s1logo", t, 0.1, 0.8, 30, 0.96); beat("s1heart", t, 0.35);
+  enter("s1tag", t, 1.3); enter("s1hand", t, 2.0, 0.8, 20);
+  // S2: screenshot rises then slowly drifts (Ken Burns)
+  enter("s2text", t, 4.3);
+  { const p = ease((t - 4.2) / 1.0); const drift = clamp((t - 4.2) / 5.5);
+    $("s2shot").style.opacity = p;
+    $("s2shot").style.transform = `translate(${(1 - p) * 120 - drift * 60}px, ${-drift * 40}px) scale(${1 + drift * 0.04})`; }
+  // S3
+  enter("s3text", t, 9.8);
+  enter("s3a", t, 10.4, 0.7, 60); enter("s3b", t, 10.75, 0.7, 60); enter("s3c", t, 11.1, 0.7, 60);
+  { const d = clamp((t - 11.8) / 3.4); for (const [i, id] of ["s3a","s3b","s3c"].entries()) if (t > 11.8) $(id).style.transform = `translateY(${-d * 14 * (i % 2 ? -1 : 1)}px)`; }
+  // S4
+  enter("s4card", t, 15.2, 0.8, 50, 0.97); enter("s4text", t, 15.6);
+  { const kids = $("s4sw").children; for (let i = 0; i < kids.length; i++) { const p = back((t - 16.4 - i * 0.09) / 0.45); kids[i].style.transform = `scale(${p})`; } }
+  // S5
+  enter("s5text", t, 19.8);
+  enter("s5p1", t, 20.1, 0.8, 120); enter("s5p2", t, 20.45, 0.8, 120);
+  { const d = clamp((t - 21.2) / 3); if (t > 21.2) { $("s5p1").style.transform = `translateY(${-d * 20}px) rotate(${-2 * d}deg)`; $("s5p2").style.transform = `translateY(${d * 10}px) rotate(${2 * d}deg)`; } }
+  // S6
+  enter("s6text", t, 24.2); enter("s6dlg", t, 24.6, 0.6, 30, 0.9); enter("s6file", t, 25.3, 0.6, 30, 0.95); enter("s6priv", t, 25.9, 0.6, 20);
+  // S7
+  enter("s7logo", t, 27.6, 0.7, 20, 0.96); beat("s7heart", t, 27.8);
+  enter("s7pills", t, 28.4, 0.6, 20); enter("s7cta", t, 28.9, 0.6, 20, 0.9);
+};
+window.renderAt(0);
+</script>
+</body></html>

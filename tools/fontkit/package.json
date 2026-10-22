@@ -1,0 +1,24 @@
+{
+  "name": "fontkit",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test/synth.js && node build-font.js --name 'Synth Test' --out test/out test/out/photo-sheet1.png test/out/photo-sheet2.png",
+    "template": "node make-template.js out",
+    "build": "node build-font.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "private": "true",
+  "dependencies": {
+    "jimp": "^0.22.12",
+    "opentype.js": "^1.3.4",
+    "wawoff2": "^2.0.1"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^22.15.0"
+  }
+}

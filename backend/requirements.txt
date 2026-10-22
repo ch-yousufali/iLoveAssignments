@@ -1,0 +1,11 @@
+fastapi==0.115.12
+uvicorn[standard]==0.30.1
+pydantic==2.11.7
+python-dotenv==1.0.1
+reportlab==4.2.2
+Pillow==10.4.0
+pytest==8.3.3
+
+# For future math/font support
+# kaatex
+# pillow_heif
