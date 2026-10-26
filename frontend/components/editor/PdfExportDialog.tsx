@@ -8,6 +8,7 @@ import { downloadBlob } from "@/lib/pdf";
 
 const R = 26;
 const C = 2 * Math.PI * R;
+const AD_HEAD_START_MS = 1500;
 
 interface PdfExportDialogProps {
   onClose: () => void;
@@ -49,16 +50,17 @@ export default function PdfExportDialog({ onClose, build, filename }: PdfExportD
     }
   }, []);
 
-  // Start rendering right away; let the dialog paint first.
+  // Rendering keeps the main thread busy, and the ad frame shares it, so
+  // give the ad a head start; the countdown hides the delay.
   useEffect(() => {
     cancelled.current = false;
-    const t = setTimeout(render, 50);
+    const t = setTimeout(render, total > 0 ? AD_HEAD_START_MS : 50);
     closeRef.current?.focus();
     return () => {
       cancelled.current = true;
       clearTimeout(t);
     };
-  }, [render]);
+  }, [render, total]);
 
   // Countdown against a fixed deadline, not chained 1s timeouts: while the
   // render keeps the main thread busy, timers fire late, and chained ticks
@@ -119,12 +121,12 @@ export default function PdfExportDialog({ onClose, build, filename }: PdfExportD
   }
 
   return (
-    <div className="print-hide animate-fade-in fixed inset-0 z-[60] flex items-center justify-center bg-stone-900/50 p-4 backdrop-blur-sm">
+    <div className="print-hide animate-fade-in fixed inset-0 z-[60] flex items-center justify-center bg-stone-900/50 p-2 backdrop-blur-sm sm:p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="pdf-dialog-title"
-        className="animate-pop-in relative w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-6 shadow-card"
+        className="animate-pop-in relative w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-4 shadow-card sm:p-6"
       >
         <button
           ref={closeRef}
@@ -169,7 +171,7 @@ export default function PdfExportDialog({ onClose, build, filename }: PdfExportD
           </div>
         </div>
 
-        <AdSlot unit="pdfWait" className="mt-5" />
+        <AdSlot unit="pdfWait" eager className="mt-5" />
 
         <SponsoredLink className="mt-3" />
 

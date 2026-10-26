@@ -23,7 +23,11 @@ const units = {
   skyscraper: { src: "/ads/sky-160x600.html", width: 160, height: 600 },
   /** Responsive native banner: end of the landing page. */
   native: { src: "/ads/native.html", minHeight: 120 },
-  /** 300x250 rectangle + the network's standalone scripts: PDF wait screen. */
+  /**
+   * 300x250 rectangle: PDF wait screen. Banner only: the popunder and
+   * social-bar scripts sat in this frame too, and inside a 300x250 sandbox
+   * they overlaid or replaced the banner, so the screen showed no ad.
+   */
   pdfWait: { src: "/ads/pdf-wait.html", width: 300, height: 250 },
 } satisfies Record<string, AdUnitConfig>;
 

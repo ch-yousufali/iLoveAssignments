@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Logo from './Logo';
+import MobileMenu from './MobileMenu';
 import ThemeToggle from './ThemeToggle';
 
 const LINKS = [
@@ -14,7 +15,7 @@ const LINKS = [
 export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-stone-200 bg-stone-50/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <div className="relative mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2">
           <Logo className="text-[16px]" />
         </Link>
@@ -32,13 +33,14 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <ThemeToggle />
+          <ThemeToggle className="hidden md:flex" />
           <Link
             href="/editor"
             className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-paper transition hover:bg-accent-hover"
           >
             Start writing
           </Link>
+          <MobileMenu links={LINKS} />
         </div>
       </div>
     </header>

@@ -10,7 +10,16 @@ import { ADS, type AdUnit } from "@/lib/ads";
  * itself can open the advertiser. Fixed banners use their exact size;
  * responsive units grow to the height their page reports (_frame.js).
  */
-export default function AdSlot({ unit, className = "" }: { unit: AdUnit; className?: string }) {
+export default function AdSlot({
+  unit,
+  className = "",
+  eager = false,
+}: {
+  unit: AdUnit;
+  className?: string;
+  /** Load right away (a dialog that is already on screen); default lazy. */
+  eager?: boolean;
+}) {
   const config = ADS.units[unit];
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [reported, setReported] = useState<number | null>(null);
@@ -41,7 +50,7 @@ export default function AdSlot({ unit, className = "" }: { unit: AdUnit; classNa
         ref={frameRef}
         src={config.src}
         title="Advertisement"
-        loading="lazy"
+        loading={eager ? "eager" : "lazy"}
         sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
         referrerPolicy="strict-origin-when-cross-origin"
         scrolling="no"
