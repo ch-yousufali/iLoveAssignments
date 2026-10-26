@@ -7,8 +7,9 @@ import { ADS, type AdUnit } from "@/lib/ads";
  * Renders one ad unit in a sandboxed iframe. No `allow-same-origin`: the
  * frame gets an opaque origin, so ad scripts cannot reach this page's DOM,
  * the user's text, or storage. Popups are allowed only so a click on the ad
- * itself can open the advertiser. Fixed banners use their exact size;
- * responsive units grow to the height their page reports (_frame.js).
+ * itself can open the advertiser. Fixed banners keep their exact size and
+ * shrink as a whole when the space is narrower (a 300x250 on a small
+ * phone); responsive units grow to the height their page reports (_frame.js).
  */
 export default function AdSlot({
   unit,
@@ -22,7 +23,21 @@ export default function AdSlot({
 }) {
   const config = ADS.units[unit];
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const boxRef = useRef<HTMLElement>(null);
   const [reported, setReported] = useState<number | null>(null);
+  const [scale, setScale] = useState(1);
+
+  // Fixed banners: scale down to fit, never up.
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el || !config.width) return;
+    const width = config.width;
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth) setScale(Math.min(1, el.clientWidth / width));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [config.width]);
 
   useEffect(() => {
     if (config.height) return; // fixed size: nothing to learn
@@ -42,21 +57,31 @@ export default function AdSlot({
   const height = config.height ?? Math.max(config.minHeight ?? 90, reported ?? 0);
 
   return (
-    <aside aria-label="Advertisement" className={`print-hide ${className}`}>
+    <aside ref={boxRef} aria-label="Advertisement" className={`print-hide ${className}`}>
       <p className="mb-1.5 text-center text-[10px] font-medium uppercase tracking-[0.16em] text-stone-400">
         Advertisement
       </p>
-      <iframe
-        ref={frameRef}
-        src={config.src}
-        title="Advertisement"
-        loading={eager ? "eager" : "lazy"}
-        sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
-        referrerPolicy="strict-origin-when-cross-origin"
-        scrolling="no"
-        className="mx-auto block max-w-full border-0 bg-transparent"
-        style={{ width: config.width ?? "100%", height }}
-      />
+      {/* Holds the space the (possibly scaled) frame takes on screen. */}
+      <div
+        className="mx-auto overflow-hidden"
+        style={config.width ? { width: config.width * scale, height: height * scale } : undefined}
+      >
+        <iframe
+          ref={frameRef}
+          src={config.src}
+          title="Advertisement"
+          loading={eager ? "eager" : "lazy"}
+          sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+          referrerPolicy="strict-origin-when-cross-origin"
+          scrolling="no"
+          className="block border-0 bg-transparent"
+          style={{
+            width: config.width ?? "100%",
+            height,
+            ...(scale < 1 && { transform: `scale(${scale})`, transformOrigin: "top left" }),
+          }}
+        />
+      </div>
     </aside>
   );
 }

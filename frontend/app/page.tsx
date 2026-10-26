@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { CATEGORY_LABEL, HANDWRITING_FONTS } from '@/lib/fonts';
 import Logo from '@/components/site/Logo';
-import ThemeToggle from '@/components/site/ThemeToggle';
+import PdfToolsLink from '@/components/site/PdfToolsLink';
 import AdSlot from '@/components/ads/AdSlot';
 import JsonLd from '@/components/site/JsonLd';
 import ToolCards from '@/components/tools/ToolCards';
@@ -164,7 +164,7 @@ export default function HomePage() {
         }}
       />
       <header className="sticky top-0 z-50 border-b border-stone-200 bg-stone-50/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
             <Logo className="text-[16px]" />
           </Link>
@@ -181,13 +181,14 @@ export default function HomePage() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <PdfToolsLink className="md:hidden" />
             <Link
               href="/editor"
-              className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-paper transition hover:bg-accent-hover"
+              className="whitespace-nowrap rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-paper transition hover:bg-accent-hover sm:px-4"
             >
-              Start writing
+              <span className="sm:hidden">Write</span>
+              <span className="hidden sm:inline">Start writing</span>
             </Link>
           </div>
         </div>

@@ -14,7 +14,6 @@ import TextAlign from "@tiptap/extension-text-align";
 import Toolbar from "./Toolbar";
 import SponsoredLink from "@/components/ads/SponsoredLink";
 import Logo from "@/components/site/Logo";
-import ThemeToggle from "@/components/site/ThemeToggle";
 import PdfExportDialog from "./PdfExportDialog";
 import MoreMenu from "./MoreMenu";
 import PagePreview from "./PagePreview";
@@ -347,7 +346,6 @@ export default function EditorWorkspace() {
         <SponsoredLink className="hidden min-w-0 truncate lg:block" />
 
         <div className="flex items-center gap-2">
-          <ThemeToggle />
           {/* Secondary actions: buttons from sm up, a "More" menu on phones. */}
           <div className="hidden items-center gap-2 sm:flex">
             <button type="button" onClick={() => loadText("")} className="whitespace-nowrap rounded-lg border border-stone-200 bg-white px-3.5 py-2 text-sm font-medium text-stone-600 transition hover:border-stone-300 hover:bg-stone-50">

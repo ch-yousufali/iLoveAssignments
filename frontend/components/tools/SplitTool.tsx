@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useCallback, useState } from "react";
 import PdfExportDialog from "@/components/editor/PdfExportDialog";
 import FileDrop from "./FileDrop";
-import { usePdfPages } from "./usePdfPages";
+import { usePdfPages, type PageItem } from "./usePdfPages";
 import { ActionBar, ErrorNote, MainButton, Thumb } from "./parts";
 import { baseName, buildPdf, isPdf, PDF_ACCEPT, pdfBlob, splitToZip } from "@/lib/pdf-tools";
 
@@ -15,7 +15,7 @@ const MODES: { id: Mode; title: string; body: string }[] = [
 ];
 
 export default function SplitTool() {
-  const { sources, pages, add, reset, error, setError, loading } = usePdfPages();
+  const { sources, pages, add, reset, error, setError, loading, watch } = usePdfPages();
   const [mode, setMode] = useState<Mode>("pick");
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [exporting, setExporting] = useState(false);
@@ -27,13 +27,16 @@ export default function SplitTool() {
     add(file);
   };
 
-  const toggle = (index: number) =>
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(index)) next.delete(index);
-      else next.add(index);
-      return next;
-    });
+  const toggle = useCallback(
+    (index: number) =>
+      setSelected((prev) => {
+        const next = new Set(prev);
+        if (next.has(index)) next.delete(index);
+        else next.add(index);
+        return next;
+      }),
+    [],
+  );
 
   if (sources.length === 0) {
     return (
@@ -106,29 +109,16 @@ export default function SplitTool() {
       )}
 
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-        {pages.map((p) => {
-          const on = mode === "pick" && selected.has(p.index);
-          return (
-            <button
-              key={p.key}
-              type="button"
-              disabled={mode !== "pick"}
-              aria-pressed={mode === "pick" ? on : undefined}
-              onClick={() => toggle(p.index)}
-              className={`relative rounded-xl border bg-white p-2 text-left transition disabled:cursor-default ${
-                on ? "border-brand-600 ring-2 ring-brand-600" : "border-stone-200 enabled:hover:border-stone-300"
-              }`}
-            >
-              <Thumb src={p.thumb} alt={`Page ${p.index + 1}`} />
-              <span className="mt-1.5 block text-center text-xs font-medium text-stone-500">{p.index + 1}</span>
-              {on && (
-                <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
-                  ✓
-                </span>
-              )}
-            </button>
-          );
-        })}
+        {pages.map((p) => (
+          <PageTile
+            key={p.key}
+            page={p}
+            pickable={mode === "pick"}
+            on={mode === "pick" && selected.has(p.index)}
+            onToggle={toggle}
+            tileRef={watch(p.key)}
+          />
+        ))}
       </div>
 
       <ActionBar
@@ -150,7 +140,7 @@ export default function SplitTool() {
         >
           Start over
         </button>
-        <MainButton disabled={loading || (mode === "pick" && picked.length === 0)} onClick={() => setExporting(true)}>
+        <MainButton disabled={mode === "pick" && picked.length === 0} onClick={() => setExporting(true)}>
           Split PDF
         </MainButton>
       </ActionBar>
@@ -165,3 +155,39 @@ export default function SplitTool() {
     </div>
   );
 }
+
+/** One page in the grid. Memoized: picking a page or a thumbnail arriving redraws only that tile. */
+const PageTile = memo(function PageTile({
+  page,
+  pickable,
+  on,
+  onToggle,
+  tileRef,
+}: {
+  page: PageItem;
+  pickable: boolean;
+  on: boolean;
+  onToggle: (index: number) => void;
+  tileRef: (el: HTMLElement | null) => void;
+}) {
+  return (
+    <button
+      ref={tileRef}
+      type="button"
+      disabled={!pickable}
+      aria-pressed={pickable ? on : undefined}
+      onClick={() => onToggle(page.index)}
+      className={`page-tile relative rounded-xl border bg-white p-2 text-left transition disabled:cursor-default ${
+        on ? "border-brand-600 ring-2 ring-brand-600" : "border-stone-200 enabled:hover:border-stone-300"
+      }`}
+    >
+      <Thumb src={page.thumb} alt={`Page ${page.index + 1}`} />
+      <span className="mt-1.5 block text-center text-xs font-medium text-stone-500">{page.index + 1}</span>
+      {on && (
+        <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
+          ✓
+        </span>
+      )}
+    </button>
+  );
+});

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Logo from './Logo';
 import MobileMenu from './MobileMenu';
-import ThemeToggle from './ThemeToggle';
+import PdfToolsLink from './PdfToolsLink';
 
 const LINKS = [
   { href: '/', label: 'Home' },
@@ -32,13 +32,14 @@ export default function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <ThemeToggle className="hidden md:flex" />
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <PdfToolsLink className="md:hidden" />
           <Link
             href="/editor"
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-paper transition hover:bg-accent-hover"
+            className="whitespace-nowrap rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-paper transition hover:bg-accent-hover max-[359px]:hidden sm:px-4"
           >
-            Start writing
+            <span className="sm:hidden">Write</span>
+            <span className="hidden sm:inline">Start writing</span>
           </Link>
           <MobileMenu links={LINKS} />
         </div>

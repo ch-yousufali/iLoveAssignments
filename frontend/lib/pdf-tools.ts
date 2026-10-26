@@ -15,6 +15,12 @@ export interface OpenedPdf {
   pageCount: number;
 }
 
+/**
+ * pdf-lib parses in one go by default, which freezes the page for seconds
+ * on a big file; parsing in slices lets the browser keep drawing between.
+ */
+const LOAD_OPTIONS = { updateMetadata: false, parseSpeed: 1500 };
+
 export const isPdf = (file: File) => file.type === "application/pdf" || /\.pdf$/i.test(file.name);
 export const isImage = (file: File) => file.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name);
 
@@ -23,7 +29,7 @@ export async function openPdf(file: File): Promise<OpenedPdf> {
   const { PDFDocument } = await import("pdf-lib");
   const bytes = new Uint8Array(await file.arrayBuffer());
   try {
-    const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+    const doc = await PDFDocument.load(bytes, LOAD_OPTIONS);
     return { bytes, pageCount: doc.getPageCount() };
   } catch (err) {
     if (err instanceof Error && /encrypt/i.test(err.message)) {
@@ -44,10 +50,30 @@ function loadPdfJs(): Promise<PdfJs> {
   return pdfjsPromise;
 }
 
+async function drawThumb(page: import("pdfjs-dist").PDFPageProxy, canvas: HTMLCanvasElement, width: number): Promise<string> {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("no canvas");
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const base = page.getViewport({ scale: 1 });
+  const viewport = page.getViewport({ scale: (width * ratio) / base.width });
+  canvas.width = Math.round(viewport.width);
+  canvas.height = Math.round(viewport.height);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  await page.render({ canvasContext: ctx, viewport }).promise;
+  page.cleanup();
+  // A blob URL, not a data URL: encoded off the main thread and kept out
+  // of the JS heap, which matters with hundreds of pages.
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.8));
+  if (!blob) throw new Error("no image");
+  return URL.createObjectURL(blob);
+}
+
 /**
  * Draws small page images, one at a time, calling `onThumb` as each is
  * ready so the grid fills in while the rest render. `pages` limits which
- * pages are drawn (0-based); all pages by default.
+ * pages are drawn (0-based); all pages by default. The caller owns the
+ * blob URLs it receives and revokes them when done.
  */
 export async function renderThumbnails(
   bytes: Uint8Array,
@@ -61,25 +87,40 @@ export async function renderThumbnails(
   try {
     const list = pages ?? Array.from({ length: doc.numPages }, (_, i) => i);
     const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
     for (const index of list) {
       if (isCancelled()) return;
-      const page = await doc.getPage(index + 1);
-      const base = page.getViewport({ scale: 1 });
-      const viewport = page.getViewport({ scale: (width * ratio) / base.width });
-      canvas.width = Math.round(viewport.width);
-      canvas.height = Math.round(viewport.height);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      await page.render({ canvasContext: ctx, viewport }).promise;
-      page.cleanup();
-      onThumb(index, canvas.toDataURL("image/jpeg", 0.8));
+      const url = await drawThumb(await doc.getPage(index + 1), canvas, width);
+      if (isCancelled()) return URL.revokeObjectURL(url);
+      onThumb(index, url);
     }
   } finally {
     doc.destroy();
   }
+}
+
+/**
+ * Page images drawn on demand: the PDF stays open and `draw` renders one
+ * page at a time, in the order asked. Lets a 1000-page file show only the
+ * pages on screen instead of drawing them all up front.
+ */
+export interface Thumbnailer {
+  draw: (index: number) => Promise<string>;
+  destroy: () => void;
+}
+
+export async function openThumbnailer(bytes: Uint8Array, width = 220): Promise<Thumbnailer> {
+  const pdfjs = await loadPdfJs();
+  const doc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+  const canvas = document.createElement("canvas");
+  let chain: Promise<unknown> = Promise.resolve();
+  return {
+    draw: (index) => {
+      const next = chain.then(async () => drawThumb(await doc.getPage(index + 1), canvas, width));
+      chain = next.catch(() => {});
+      return next;
+    },
+    destroy: () => void doc.destroy(),
+  };
 }
 
 /** One page of the output: page `index` (0-based) of source `src`. */
@@ -96,7 +137,7 @@ type Progress = (done: number, total: number) => void;
 export async function buildPdf(sources: Uint8Array[], pages: PageRef[], onProgress?: Progress, isCancelled?: () => boolean): Promise<Uint8Array | null> {
   const { PDFDocument, degrees } = await import("pdf-lib");
   const out = await PDFDocument.create();
-  const docs = await Promise.all(sources.map((bytes) => PDFDocument.load(bytes, { updateMetadata: false })));
+  const docs = await Promise.all(sources.map((bytes) => PDFDocument.load(bytes, LOAD_OPTIONS)));
   onProgress?.(0, pages.length);
   for (let i = 0; i < pages.length; i++) {
     if (isCancelled?.()) return null;
@@ -112,7 +153,7 @@ export async function buildPdf(sources: Uint8Array[], pages: PageRef[], onProgre
 /** Every page as its own PDF, packed in one .zip. */
 export async function splitToZip(bytes: Uint8Array, baseName: string, onProgress?: Progress, isCancelled?: () => boolean): Promise<Blob | null> {
   const [{ PDFDocument }, { zipSync }] = await Promise.all([import("pdf-lib"), import("fflate")]);
-  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+  const doc = await PDFDocument.load(bytes, LOAD_OPTIONS);
   const count = doc.getPageCount();
   const width = String(count).length;
   const files: Record<string, Uint8Array> = {};

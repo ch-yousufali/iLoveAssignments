@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import ThemeToggle from "./ThemeToggle";
 
 /**
  * Phone navigation: the header has no room for the link row, so a menu
- * button opens it as a dropdown. The theme toggle moves in here too.
+ * button opens it as a dropdown.
  */
 export default function MobileMenu({ links }: { links: { href: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
@@ -71,10 +70,14 @@ export default function MobileMenu({ links }: { links: { href: string; label: st
               </li>
             ))}
           </ul>
-          <div className="mt-2 flex items-center justify-between border-t border-stone-200 px-3 pt-3">
-            <span className="text-sm text-stone-500">Theme</span>
-            <ThemeToggle />
-          </div>
+          {/* The header hides this button on the smallest phones. */}
+          <Link
+            href="/editor"
+            onClick={() => setOpen(false)}
+            className="mt-2 block rounded-lg bg-accent px-3 py-3 text-center text-[15px] font-semibold text-paper transition hover:bg-accent-hover"
+          >
+            Start writing
+          </Link>
         </nav>
       )}
     </div>

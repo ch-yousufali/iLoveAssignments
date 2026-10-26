@@ -9,7 +9,7 @@ import { ActionBar, CardButton, DRAG_HINT, ErrorNote, MainButton, RotateIcon, Th
 import { baseName, buildPdf, isPdf, PDF_ACCEPT, pdfBlob } from "@/lib/pdf-tools";
 
 export default function OrganizeTool() {
-  const { sources, pages, setPages, add, reset, error, setError, loading } = usePdfPages();
+  const { sources, pages, setPages, add, reset, error, setError, loading, watch } = usePdfPages();
   const [exporting, setExporting] = useState(false);
 
   const addFiles = async (files: File[]) => {
@@ -70,7 +70,8 @@ export default function OrganizeTool() {
         className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6"
         renderItem={(p, i, dragging) => (
           <div
-            className={`relative rounded-xl border bg-white p-2 transition ${
+            ref={watch(p.key)}
+            className={`page-tile relative rounded-xl border bg-white p-2 transition ${
               dragging ? "z-10 scale-105 border-brand-600 shadow-page" : "border-stone-200"
             }`}
           >

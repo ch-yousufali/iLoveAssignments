@@ -6,7 +6,8 @@
  * Theme tokens: the single source of truth for site colors.
  * Values are RGB triplets so Tailwind opacity modifiers (bg-stone-50/90)
  * work. tailwind.config.ts maps `stone`, `white` and `brand` to these, so
- * every existing class themes automatically in light and dark.
+ * every existing class themes automatically in light and dark (the
+ * device's own setting picks which).
  * Light: warm paper neutrals. Dark: deep plum-charcoal. Accent: coral heart.
  * The handwritten pages themselves always stay white paper.
  * ------------------------------------------------------------------ */
@@ -38,31 +39,34 @@
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
-  --stone-50: 20 17 23;
-  --stone-100: 29 25 33;
-  --stone-200: 45 40 50;
-  --stone-300: 62 56 68;
-  --stone-400: 114 106 120;
-  --stone-500: 149 141 155;
-  --stone-600: 179 172 184;
-  --stone-700: 208 202 212;
-  --stone-800: 229 224 232;
-  --stone-900: 245 241 247;
-  --white: 27 23 31;
+/* Dark follows the device setting; there is no manual switch. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --stone-50: 20 17 23;
+    --stone-100: 29 25 33;
+    --stone-200: 45 40 50;
+    --stone-300: 62 56 68;
+    --stone-400: 114 106 120;
+    --stone-500: 149 141 155;
+    --stone-600: 179 172 184;
+    --stone-700: 208 202 212;
+    --stone-800: 229 224 232;
+    --stone-900: 245 241 247;
+    --white: 27 23 31;
 
-  --brand-50: 59 26 30;
-  --brand-100: 74 32 38;
-  --brand-500: 255 122 126;
-  --brand-600: 255 99 105;
-  --brand-700: 255 138 142;
-  --brand-800: 255 179 181;
+    --brand-50: 59 26 30;
+    --brand-100: 74 32 38;
+    --brand-500: 255 122 126;
+    --brand-600: 255 99 105;
+    --brand-700: 255 138 142;
+    --brand-800: 255 179 181;
 
-  --accent: 217 58 64;
-  --accent-hover: 229 72 77; /* lightens on hover against the dark page */
+    --accent: 217 58 64;
+    --accent-hover: 229 72 77; /* lightens on hover against the dark page */
 
-  --scrollbar: 62 56 68;
-  color-scheme: dark;
+    --scrollbar: 62 56 68;
+    color-scheme: dark;
+  }
 }
 
 html {
@@ -289,9 +293,11 @@ body {
 .rich-editor [data-marker="blue"] { color: #1739b8; }
 .rich-editor [data-marker="red"] { color: #c8161d; }
 .rich-editor [data-marker="green"] { color: #147a38; }
-:root[data-theme="dark"] .rich-editor [data-marker="blue"] { color: #7d9bff; }
-:root[data-theme="dark"] .rich-editor [data-marker="red"] { color: #ff7a7f; }
-:root[data-theme="dark"] .rich-editor [data-marker="green"] { color: #5fd38d; }
+@media (prefers-color-scheme: dark) {
+  .rich-editor [data-marker="blue"] { color: #7d9bff; }
+  .rich-editor [data-marker="red"] { color: #ff7a7f; }
+  .rich-editor [data-marker="green"] { color: #5fd38d; }
+}
 
 .rich-editor p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
@@ -408,4 +414,11 @@ body {
   .animate-pop-in {
     animation: none;
   }
+}
+
+/* PDF tool page tiles: the browser skips drawing tiles far off screen, so
+   a grid of 1000 pages scrolls smoothly. Width comes from the grid. */
+.page-tile {
+  content-visibility: auto;
+  contain-intrinsic-size: none auto 180px;
 }

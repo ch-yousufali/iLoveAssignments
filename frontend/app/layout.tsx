@@ -1,7 +1,6 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { handwritingFontVariables, inter } from '@/lib/fonts';
-import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -46,12 +45,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // Light (white) by default; the init script may switch to dark before
-    // hydration (see lib/theme), hence the warning opt-out.
-    <html lang="en" data-theme="light" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
+    // Light or dark follows the device setting (globals.css).
+    <html lang="en">
       <body className={`${inter.variable} ${handwritingFontVariables} font-sans`}>{children}</body>
     </html>
   );
