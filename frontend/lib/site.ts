@@ -19,3 +19,6 @@ export const absoluteUrl = (path: string): string => `${SITE_URL}${path.startsWi
  * production builds send data, so local work is never counted.
  */
 export const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "G-5HBY7QE5BN";
+
+/** Google AdSense publisher ID; must match the line in public/ads.txt. */
+export const ADSENSE_CLIENT = "ca-pub-2912813284111748";
