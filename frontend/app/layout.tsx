@@ -1,7 +1,8 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { handwritingFontVariables, inter } from '@/lib/fonts';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
+import { GoogleAnalytics } from '@next/third-parties/google';
+import { GA_ID, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // Light or dark follows the device setting (globals.css).
     <html lang="en">
       <body className={`${inter.variable} ${handwritingFontVariables} font-sans`}>{children}</body>
+      {process.env.NODE_ENV === 'production' && GA_ID && <GoogleAnalytics gaId={GA_ID} />}
     </html>
   );
 }

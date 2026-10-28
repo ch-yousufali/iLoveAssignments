@@ -15,7 +15,15 @@ const SECTIONS = [
   },
   {
     title: 'Your content',
-    body: 'Text you enter is processed locally in your browser and is not uploaded to or stored on our servers. You are responsible for the content you create and for ensuring it complies with applicable laws and academic-integrity policies.',
+    body: 'Text and files you work with are processed in your browser and are not uploaded to or stored on our servers. You are responsible for the content you create and for ensuring it complies with applicable laws and academic-integrity policies.',
+  },
+  {
+    title: 'Analytics and cookies',
+    body: 'We use Google Analytics to understand how visitors use the site, such as which pages and tools are used, the type of device, and the country visits come from. Google Analytics uses cookies to collect this information, and it does not include the text or files you work with. You can block these cookies in your browser settings or with the Google Analytics opt-out add-on.',
+  },
+  {
+    title: 'Advertising',
+    body: 'The site shows ads from third-party ad networks to stay free. These networks may use cookies to show and measure ads. Ads run in isolated frames and cannot read the text or files you work with.',
   },
   {
     title: 'Acceptable use',

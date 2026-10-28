@@ -13,3 +13,9 @@ export const SITE_DESCRIPTION =
   "Turn typed or pasted text into realistic handwritten pages for free. Pick a handwriting font, ruled paper, ink and marker headings, then download a PDF or print. No sign up.";
 
 export const absoluteUrl = (path: string): string => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+
+/**
+ * Google Analytics 4 Measurement ID (public, like every site's). Only
+ * production builds send data, so local work is never counted.
+ */
+export const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "G-5HBY7QE5BN";
