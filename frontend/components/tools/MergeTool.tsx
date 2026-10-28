@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import PdfExportDialog from "@/components/editor/PdfExportDialog";
 import FileDrop from "./FileDrop";
 import SortableGrid from "./SortableGrid";
-import { ActionBar, CardButton, DRAG_HINT, ErrorNote, MainButton, newId, Thumb, TrashIcon } from "./parts";
+import Workspace, { PanelSection } from "./Workspace";
+import { CardButton, DRAG_HINT, ErrorNote, newId, Thumb, TrashIcon } from "./parts";
 import { buildPdf, formatSize, isPdf, openPdf, PDF_ACCEPT, pdfBlob, renderThumbnails, ToolError, type PageRef } from "@/lib/pdf-tools";
 
 interface PdfFile {
@@ -65,21 +66,42 @@ export default function MergeTool() {
   }
 
   return (
-    <div>
-      {error && <ErrorNote message={error} onClose={() => setError(null)} />}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-stone-500">{DRAG_HINT}</p>
-        <FileDrop accept={PDF_ACCEPT} multiple compact onFiles={add} label="Add more PDFs" />
-      </div>
-
+    <Workspace
+      title="Merge PDF"
+      onStartOver={() => setFiles([])}
+      error={error}
+      onErrorClose={() => setError(null)}
+      add={<FileDrop accept={PDF_ACCEPT} multiple compact onFiles={add} label="Add more PDFs" />}
+      info={files.length < 2 ? "Add at least one more PDF to merge." : `${files.length} files, ${totalPages} pages in total`}
+      action={{ label: "Merge PDF", disabled: files.length < 2, onClick: () => setExporting(true) }}
+      panel={
+        <>
+          <p className="rounded-xl bg-brand-50 p-4 text-sm leading-relaxed text-stone-700">
+            The PDFs are joined in the order shown. {DRAG_HINT}
+          </p>
+          <PanelSection title="Files">
+            <ol className="space-y-1.5 text-sm text-stone-700">
+              {files.map((f, i) => (
+                <li key={f.id} className="flex justify-between gap-3">
+                  <span className="truncate" title={f.name}>
+                    {i + 1}. {f.name}
+                  </span>
+                  <span className="shrink-0 text-stone-400">{f.pageCount} p.</span>
+                </li>
+              ))}
+            </ol>
+          </PanelSection>
+        </>
+      }
+    >
       <SortableGrid
         items={files}
         getKey={(f) => f.id}
         onReorder={setFiles}
-        className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+        className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
         renderItem={(f, i, dragging) => (
           <div
-            className={`relative rounded-xl border bg-white p-2 transition ${
+            className={`relative rounded-xl border bg-white p-2 shadow-sm transition ${
               dragging ? "z-10 scale-105 border-brand-600 shadow-page" : "border-stone-200"
             }`}
           >
@@ -101,22 +123,9 @@ export default function MergeTool() {
         )}
       />
 
-      <ActionBar
-        info={
-          files.length < 2
-            ? "Add at least one more PDF to merge."
-            : `${files.length} files, ${totalPages} pages in total`
-        }
-      >
-        <button type="button" onClick={() => setFiles([])} className="rounded-lg px-3 py-2 text-sm text-stone-500 hover:text-stone-800">
-          Start over
-        </button>
-        <MainButton disabled={files.length < 2} onClick={() => setExporting(true)}>
-          Merge PDF
-        </MainButton>
-      </ActionBar>
-
-      {exporting && <PdfExportDialog onClose={() => setExporting(false)} build={build} filename="merged.pdf" />}
-    </div>
+      {exporting && <PdfExportDialog
+          doneTitle="PDFs have been merged!"
+          continueFrom="merge-pdf" onClose={() => setExporting(false)} build={build} filename="merged.pdf" />}
+    </Workspace>
   );
 }

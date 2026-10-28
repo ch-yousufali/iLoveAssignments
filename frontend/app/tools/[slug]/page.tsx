@@ -40,17 +40,31 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
           "@graph": [
             {
               "@type": "WebApplication",
+              "@id": `${absoluteUrl(`/tools/${tool.slug}`)}#app`,
               name: tool.heading,
               url: absoluteUrl(`/tools/${tool.slug}`),
               description: tool.description,
               applicationCategory: "UtilitiesApplication",
               operatingSystem: "Any (runs in the browser)",
+              isAccessibleForFree: true,
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+              publisher: { "@id": `${absoluteUrl("/")}#organization` },
             },
             {
-              "@type": "HowTo",
-              name: `How to use ${tool.name}`,
-              step: tool.steps.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+                { "@type": "ListItem", position: 2, name: "PDF tools", item: absoluteUrl("/tools") },
+                { "@type": "ListItem", position: 3, name: tool.name, item: absoluteUrl(`/tools/${tool.slug}`) },
+              ],
+            },
+            {
+              "@type": "FAQPage",
+              mainEntity: tool.faqs.map((faq) => ({
+                "@type": "Question",
+                name: faq.q,
+                acceptedAnswer: { "@type": "Answer", text: faq.a },
+              })),
             },
           ],
         }}
@@ -64,37 +78,45 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
           <span className="mx-2 text-stone-300">/</span>
           <span className="text-stone-700">{tool.name}</span>
         </nav>
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{tool.heading}</h1>
-        <p className="mb-8 mt-2 max-w-2xl text-stone-600">{tool.short} Free, and your files stay on your device.</p>
+        <div className="mx-auto max-w-3xl text-center">
+          <h1 className="text-3xl font-bold tracking-tight md:text-5xl">{tool.heading}</h1>
+          <p className="mx-auto mb-10 mt-3 max-w-2xl text-lg text-stone-600">{tool.short}</p>
+          <ToolApp slug={tool.slug} />
+        </div>
 
-        <ToolApp slug={tool.slug} />
+        <section className="mx-auto mt-20 max-w-3xl">
+          <h2 className="text-2xl font-semibold tracking-tight">What is {tool.name}?</h2>
+          <p className="mt-4 text-lg leading-relaxed text-stone-600">{tool.answer}</p>
+        </section>
 
-        <section className="mt-16 grid gap-8 md:grid-cols-2">
-          <div>
-            <h2 className="text-xl font-semibold tracking-tight">How to use {tool.name}</h2>
-            <ol className="mt-4 space-y-3">
-              {tool.steps.map((step, i) => (
-                <li key={step} className="flex items-start gap-3 text-stone-600">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-paper">
-                    {i + 1}
-                  </span>
-                  <span className="pt-0.5">{step}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div>
-            <h2 className="text-xl font-semibold tracking-tight">Private by design</h2>
-            <p className="mt-4 leading-relaxed text-stone-600">
-              Your files are opened and saved by your own browser. Nothing is uploaded to a server,
-              so your assignments and documents stay on your device. There is no sign up and no
-              watermark.
-            </p>
+        <section className="mx-auto mt-12 max-w-3xl">
+          <h2 className="text-2xl font-semibold tracking-tight">How to use {tool.name}</h2>
+          <ol className="mt-5 space-y-3">
+            {tool.steps.map((step, i) => (
+              <li key={step} className="flex items-start gap-3 text-stone-600">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-paper">
+                  {i + 1}
+                </span>
+                <span className="pt-0.5">{step}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="mx-auto mt-12 max-w-3xl">
+          <h2 className="text-2xl font-semibold tracking-tight">{tool.name} questions</h2>
+          <div className="mt-5 divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-white">
+            {tool.faqs.map((faq) => (
+              <div key={faq.q} className="p-5">
+                <h3 className="font-semibold text-stone-900">{faq.q}</h3>
+                <p className="mt-2 leading-relaxed text-stone-600">{faq.a}</p>
+              </div>
+            ))}
           </div>
         </section>
 
-        <section className="mt-16">
-          <h2 className="mb-6 text-xl font-semibold tracking-tight">More PDF tools</h2>
+        <section className="mt-20">
+          <h2 className="mb-6 text-2xl font-semibold tracking-tight">More PDF tools</h2>
           <ToolCards tools={LIVE_TOOLS.filter((t) => t.slug !== tool.slug)} />
         </section>
       </main>

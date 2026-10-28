@@ -23,8 +23,9 @@ const FLUSH_MS = 120;
  * The pages of one or more opened PDFs. The page list is ready as soon as
  * a file is read; thumbnails are drawn only for pages near the screen, so
  * a 1000-page PDF stays smooth. Give each page tile `ref={watch(key)}`.
+ * `thumbWidth` is the image width in CSS px (bigger for full-size pages).
  */
-export function usePdfPages() {
+export function usePdfPages({ thumbWidth = 220 }: { thumbWidth?: number } = {}) {
   const [sources, setSources] = useState<PdfSource[]>([]);
   const [pages, setPages] = useState<PageItem[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -68,7 +69,7 @@ export function usePdfPages() {
         if (!page || page.thumb || ready.current.has(key)) continue;
         let thumbnailer = thumbnailers.current.get(page.src);
         if (!thumbnailer) {
-          thumbnailer = openThumbnailer(sourcesRef.current[page.src].bytes);
+          thumbnailer = openThumbnailer(sourcesRef.current[page.src].bytes, thumbWidth);
           thumbnailers.current.set(page.src, thumbnailer);
         }
         try {
@@ -89,7 +90,7 @@ export function usePdfPages() {
       // Reset while a stale page was drawing: start on the new file's queue.
       if (gen !== generation.current && queue.current.length) pump();
     }
-  }, [flush]);
+  }, [flush, thumbWidth]);
 
   const getObserver = useCallback(() => {
     observer.current ??= new IntersectionObserver(

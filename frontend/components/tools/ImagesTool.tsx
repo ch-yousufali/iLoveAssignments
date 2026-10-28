@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import PdfExportDialog from "@/components/editor/PdfExportDialog";
 import FileDrop from "./FileDrop";
 import SortableGrid from "./SortableGrid";
-import { ActionBar, CardButton, DRAG_HINT, ErrorNote, MainButton, newId, RotateIcon, Thumb, TrashIcon } from "./parts";
+import Workspace, { PanelOptions, PanelSection } from "./Workspace";
+import { CardButton, DRAG_HINT, ErrorNote, newId, RotateIcon, Thumb, TrashIcon } from "./parts";
 import {
   IMAGE_ACCEPT,
   imagesToPdf,
@@ -39,39 +40,6 @@ const MARGINS: { value: number; label: string }[] = [
   { value: 18, label: "Small" },
   { value: 40, label: "Big" },
 ];
-
-function Choice<T extends string | number>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: { id: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <div>
-      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-400">{label}</p>
-      <div className="inline-flex flex-wrap rounded-lg border border-stone-200 bg-white p-0.5">
-        {options.map((o) => (
-          <button
-            key={o.id}
-            type="button"
-            aria-pressed={value === o.id}
-            onClick={() => onChange(o.id)}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-              value === o.id ? "bg-stone-900 text-white" : "text-stone-600 hover:text-stone-900"
-            }`}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export default function ImagesTool() {
   const [images, setImages] = useState<ImageItem[]>([]);
@@ -117,40 +85,57 @@ export default function ImagesTool() {
   }
 
   return (
-    <div>
-      {error && <ErrorNote message={error} onClose={() => setError(null)} />}
-
-      <div className="mb-5 flex flex-wrap gap-5 rounded-2xl border border-stone-200 bg-white p-4">
-        <Choice label="Page size" options={SIZES} value={options.size} onChange={(size) => setOptions((o) => ({ ...o, size }))} />
-        {options.size !== "fit" && (
-          <Choice
-            label="Orientation"
-            options={ORIENTATIONS}
-            value={options.orientation}
-            onChange={(orientation) => setOptions((o) => ({ ...o, orientation }))}
-          />
-        )}
-        <Choice
-          label="Margin"
-          options={MARGINS.map((m) => ({ id: m.value, label: m.label }))}
-          value={options.margin}
-          onChange={(margin) => setOptions((o) => ({ ...o, margin }))}
-        />
-      </div>
-
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-stone-500">{DRAG_HINT}</p>
-        <FileDrop accept={IMAGE_ACCEPT} multiple compact onFiles={add} label="Add more images" />
-      </div>
-
+    <Workspace
+      title="Images to PDF"
+      onStartOver={clear}
+      error={error}
+      onErrorClose={() => setError(null)}
+      add={<FileDrop accept={IMAGE_ACCEPT} multiple compact onFiles={add} label="Add more images" />}
+      info={`${images.length} ${images.length === 1 ? "image" : "images"}, one per page`}
+      action={{ label: "Convert to PDF", onClick: () => setExporting(true) }}
+      panel={
+        <>
+          <PanelSection title="Page size">
+            <PanelOptions
+              label="Page size"
+              columns={3}
+              options={SIZES.map((o) => ({ id: o.id, title: o.label }))}
+              value={options.size}
+              onChange={(size) => setOptions((o) => ({ ...o, size }))}
+            />
+          </PanelSection>
+          {options.size !== "fit" && (
+            <PanelSection title="Orientation">
+              <PanelOptions
+                label="Orientation"
+                columns={3}
+                options={ORIENTATIONS.map((o) => ({ id: o.id, title: o.label }))}
+                value={options.orientation}
+                onChange={(orientation) => setOptions((o) => ({ ...o, orientation }))}
+              />
+            </PanelSection>
+          )}
+          <PanelSection title="Margin">
+            <PanelOptions
+              label="Margin"
+              columns={3}
+              options={MARGINS.map((m) => ({ id: m.value, title: m.label }))}
+              value={options.margin}
+              onChange={(margin) => setOptions((o) => ({ ...o, margin }))}
+            />
+          </PanelSection>
+          <p className="text-xs text-stone-400">{DRAG_HINT}</p>
+        </>
+      }
+    >
       <SortableGrid
         items={images}
         getKey={(img) => img.id}
         onReorder={setImages}
-        className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6"
+        className="grid grid-cols-2 gap-4 sm:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
         renderItem={(img, i, dragging) => (
           <div
-            className={`relative rounded-xl border bg-white p-2 transition ${
+            className={`relative rounded-xl border bg-white p-2 shadow-sm transition ${
               dragging ? "z-10 scale-105 border-brand-600 shadow-page" : "border-stone-200"
             }`}
           >
@@ -173,14 +158,9 @@ export default function ImagesTool() {
         )}
       />
 
-      <ActionBar info={`${images.length} ${images.length === 1 ? "image" : "images"}, one per page`}>
-        <button type="button" onClick={clear} className="rounded-lg px-3 py-2 text-sm text-stone-500 hover:text-stone-800">
-          Start over
-        </button>
-        <MainButton onClick={() => setExporting(true)}>Convert to PDF</MainButton>
-      </ActionBar>
-
-      {exporting && <PdfExportDialog onClose={() => setExporting(false)} build={build} filename="images.pdf" />}
-    </div>
+      {exporting && <PdfExportDialog
+          doneTitle="Images have been converted to PDF!"
+          continueFrom="images-to-pdf" onClose={() => setExporting(false)} build={build} filename="images.pdf" />}
+    </Workspace>
   );
 }

@@ -4,10 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Page } from "@/lib/handwriting";
 import { type EditorSettings, type PageGeometry } from "@/lib/paper";
 import { PageCanvas } from "./PageCanvas";
-import AdSlot, { ResponsiveAd } from "@/components/ads/AdSlot";
-
-/** Narrower previews (phones) show no in-page ad. */
-const ADS_MIN_PREVIEW_WIDTH = 600;
+import AdSlot from "@/components/ads/AdSlot";
 
 type ZoomMode = "fit" | 50 | 75 | 100;
 
@@ -120,11 +117,11 @@ export default function PagePreview({
           </div>
         )}
         {/* One ad, after the last page: seen only once the user has read
-            their pages, never over them. Wide screens only (728px unit). */}
-        {/* Tablets and up only: phones keep the preview ad-free (their one
-            ad is on the PDF download screen). */}
-        {!isLoading && pages.length > 0 && containerWidth >= ADS_MIN_PREVIEW_WIDTH && (
-          <ResponsiveAd className="mt-10 max-w-[728px]" />
+            their pages, never over them. The responsive native unit, the
+            same one as at the end of the PDF tools pages, so it fits phones
+            too. */}
+        {!isLoading && pages.length > 0 && (
+          <AdSlot unit="native" className="mt-10 w-full max-w-[728px]" />
         )}
       </div>
     </div>

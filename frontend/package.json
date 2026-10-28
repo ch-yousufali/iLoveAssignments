@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@cantoo/pdf-lib": "2.11.1",
     "@tiptap/core": "2.27.3",
     "@tiptap/extension-placeholder": "2.27.3",
     "@tiptap/extension-table": "2.27.3",
@@ -23,6 +24,7 @@
     "gray-matter": "4.0.3",
     "html-to-image": "^1.11.11",
     "jspdf": "^2.5.1",
+    "mammoth": "1.11.0",
     "marked": "15.0.12",
     "next": "14.2.15",
     "pdf-lib": "^1.17.1",

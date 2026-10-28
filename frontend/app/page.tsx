@@ -75,10 +75,6 @@ const FAQS = [
     a: 'iLoveAssignments includes seventeen handwriting fonts covering clean print, casual, and cursive styles, including three made from the handwriting of our own team.',
   },
   {
-    q: 'Is my text uploaded to a server?',
-    a: 'No. Everything runs in your browser. Your text never leaves your device, and there is no account required.',
-  },
-  {
     q: 'Can I print on A4 paper?',
     a: 'Yes. A4 and US Letter are both supported in portrait and landscape, with ruled lines sized to align with your text.',
   },
@@ -144,6 +140,20 @@ export default function HomePage() {
           '@context': 'https://schema.org',
           '@graph': [
             {
+              '@type': 'Organization',
+              '@id': `${absoluteUrl('/')}#organization`,
+              name: SITE_NAME,
+              url: absoluteUrl('/'),
+              logo: absoluteUrl('/icon.svg'),
+            },
+            {
+              '@type': 'WebSite',
+              '@id': `${absoluteUrl('/')}#website`,
+              name: SITE_NAME,
+              url: absoluteUrl('/'),
+              publisher: { '@id': `${absoluteUrl('/')}#organization` },
+            },
+            {
               '@type': 'WebApplication',
               name: SITE_NAME,
               url: absoluteUrl('/'),
@@ -205,7 +215,7 @@ export default function HomePage() {
             </h1>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-stone-600">
               Paste your text, choose a handwriting style and paper, then print clean A4 pages or
-              save them as PDF. No account, no uploads, everything in your browser.
+              save them as PDF.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
@@ -271,15 +281,15 @@ export default function HomePage() {
               <div className="max-w-2xl">
                 <h2 className="text-3xl font-bold tracking-tight">Free PDF tools</h2>
                 <p className="mt-3 text-stone-600">
-                  Merge, split and organize your PDFs, or turn photos of your work into one PDF.
-                  Everything stays in your browser.
+                  Merge, split, organize and edit your PDFs, convert Word files, or turn photos of
+                  your work into one PDF.
                 </p>
               </div>
               <Link href="/tools" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
                 All PDF tools →
               </Link>
             </div>
-            <ToolCards tools={LIVE_TOOLS} className="lg:grid-cols-4" />
+            <ToolCards tools={LIVE_TOOLS} />
           </div>
         </section>
 

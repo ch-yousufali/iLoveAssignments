@@ -74,31 +74,6 @@ export function ErrorNote({ message, onClose }: { message: string; onClose: () =
   );
 }
 
-/** The bar under the work area with the one main button. Sticks to the bottom on phones. */
-export function ActionBar({ info, children }: { info: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <div className="sticky bottom-0 z-20 -mx-4 mt-6 border-t border-stone-200 bg-stone-50/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:rounded-2xl sm:border sm:bg-white sm:px-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-stone-500">{info}</p>
-        <div className="flex flex-wrap items-center gap-2">{children}</div>
-      </div>
-    </div>
-  );
-}
-
-export function MainButton({ disabled, onClick, children }: { disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className="rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-paper transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
-    >
-      {children}
-    </button>
-  );
-}
-
 export const DRAG_HINT = "Drag to change the order. On a phone, press and hold, then drag.";
 
 let nextId = 0;

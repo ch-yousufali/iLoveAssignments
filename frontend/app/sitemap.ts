@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getAllPosts } from '@/lib/blog';
 import { absoluteUrl } from '@/lib/site';
-import { LIVE_TOOLS } from '@/lib/tools';
+import { LIVE_TOOLS, TOOLS_UPDATED } from '@/lib/tools';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getAllPosts();
@@ -9,9 +9,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absoluteUrl('/'), changeFrequency: 'weekly', priority: 1 },
     { url: absoluteUrl('/editor'), changeFrequency: 'weekly', priority: 0.9 },
-    { url: absoluteUrl('/tools'), changeFrequency: 'monthly', priority: 0.9 },
+    { url: absoluteUrl('/tools'), lastModified: TOOLS_UPDATED, changeFrequency: 'monthly', priority: 0.9 },
     ...LIVE_TOOLS.map((tool) => ({
       url: absoluteUrl(`/tools/${tool.slug}`),
+      lastModified: TOOLS_UPDATED,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),

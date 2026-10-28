@@ -4,7 +4,8 @@ import { memo, useCallback, useState } from "react";
 import PdfExportDialog from "@/components/editor/PdfExportDialog";
 import FileDrop from "./FileDrop";
 import { usePdfPages, type PageItem } from "./usePdfPages";
-import { ActionBar, ErrorNote, MainButton, Thumb } from "./parts";
+import Workspace, { PanelOptions, PanelSection } from "./Workspace";
+import { ErrorNote, Thumb } from "./parts";
 import { baseName, buildPdf, isPdf, PDF_ACCEPT, pdfBlob, splitToZip } from "@/lib/pdf-tools";
 
 type Mode = "pick" | "every";
@@ -66,49 +67,57 @@ export default function SplitTool() {
     return bytes && pdfBlob(bytes);
   };
 
+  const startOver = () => {
+    reset();
+    setSelected(new Set());
+  };
+
   return (
-    <div>
-      {error && <ErrorNote message={error} onClose={() => setError(null)} />}
-
-      <div className="mb-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="How to split">
-        {MODES.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            role="radio"
-            aria-checked={mode === m.id}
-            onClick={() => setMode(m.id)}
-            className={`rounded-xl border p-4 text-left transition ${
-              mode === m.id ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-stone-200 bg-white hover:border-stone-300"
-            }`}
-          >
-            <span className="block text-sm font-semibold text-stone-900">{m.title}</span>
-            <span className="mt-1 block text-xs text-stone-500">{m.body}</span>
-          </button>
-        ))}
-      </div>
-
-      {mode === "pick" && (
-        <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-          <button
-            type="button"
-            onClick={() => setSelected(new Set(pages.map((p) => p.index)))}
-            className="rounded-lg border border-stone-200 bg-white px-3 py-1.5 font-medium text-stone-700 hover:bg-stone-50"
-          >
-            Select all
-          </button>
-          <button
-            type="button"
-            onClick={() => setSelected(new Set())}
-            className="rounded-lg border border-stone-200 bg-white px-3 py-1.5 font-medium text-stone-700 hover:bg-stone-50"
-          >
-            Clear
-          </button>
-          <span className="text-stone-500">{source.name}</span>
-        </div>
-      )}
-
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+    <Workspace
+      title="Split PDF"
+      onStartOver={startOver}
+      error={error}
+      onErrorClose={() => setError(null)}
+      info={
+        mode === "every"
+          ? `${pages.length} separate PDFs in one .zip`
+          : picked.length
+            ? `${picked.length} of ${pages.length} pages picked`
+            : "Tap the pages you want to keep."
+      }
+      action={{ label: "Split PDF", disabled: mode === "pick" && picked.length === 0, onClick: () => setExporting(true) }}
+      panel={
+        <>
+          <PanelSection title="Split mode">
+            <PanelOptions label="How to split" options={MODES} value={mode} onChange={setMode} />
+          </PanelSection>
+          {mode === "pick" && (
+            <PanelSection title="Pages">
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelected(new Set(pages.map((p) => p.index)))}
+                  className="flex-1 rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+                >
+                  Select all
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelected(new Set())}
+                  className="flex-1 rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+                >
+                  Clear
+                </button>
+              </div>
+            </PanelSection>
+          )}
+          <p className="truncate text-xs text-stone-400" title={source.name}>
+            {source.name}
+          </p>
+        </>
+      }
+    >
+      <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
         {pages.map((p) => (
           <PageTile
             key={p.key}
@@ -121,38 +130,16 @@ export default function SplitTool() {
         ))}
       </div>
 
-      <ActionBar
-        info={
-          mode === "every"
-            ? `${pages.length} separate PDFs in one .zip`
-            : picked.length
-              ? `${picked.length} of ${pages.length} pages picked`
-              : "Tap the pages you want to keep."
-        }
-      >
-        <button
-          type="button"
-          onClick={() => {
-            reset();
-            setSelected(new Set());
-          }}
-          className="rounded-lg px-3 py-2 text-sm text-stone-500 hover:text-stone-800"
-        >
-          Start over
-        </button>
-        <MainButton disabled={mode === "pick" && picked.length === 0} onClick={() => setExporting(true)}>
-          Split PDF
-        </MainButton>
-      </ActionBar>
-
       {exporting && (
         <PdfExportDialog
+          doneTitle="PDF has been split!"
+          continueFrom="split-pdf"
           onClose={() => setExporting(false)}
           build={build}
           filename={mode === "every" ? `${name}-pages.zip` : `${name}-pages.pdf`}
         />
       )}
-    </div>
+    </Workspace>
   );
 }
 
@@ -177,7 +164,7 @@ const PageTile = memo(function PageTile({
       disabled={!pickable}
       aria-pressed={pickable ? on : undefined}
       onClick={() => onToggle(page.index)}
-      className={`page-tile relative rounded-xl border bg-white p-2 text-left transition disabled:cursor-default ${
+      className={`page-tile relative rounded-xl border bg-white p-2 text-left shadow-sm transition disabled:cursor-default ${
         on ? "border-brand-600 ring-2 ring-brand-600" : "border-stone-200 enabled:hover:border-stone-300"
       }`}
     >

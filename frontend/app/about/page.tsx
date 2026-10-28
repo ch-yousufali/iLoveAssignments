@@ -26,7 +26,7 @@ export default function AboutPage() {
             <p className="mt-3 leading-relaxed text-stone-600">
               We make it easy to produce neat, handwritten-looking documents. Type your content,
               choose a handwriting style, paper, ink color, and page format, then preview and print
-              the result. Everything runs in your browser, so your text never leaves your device.
+              the result.
             </p>
           </section>
 
@@ -54,14 +54,6 @@ export default function AboutPage() {
                 Preview the paginated pages and print or save as PDF.
               </li>
             </ul>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold tracking-tight">Privacy</h2>
-            <p className="mt-3 leading-relaxed text-stone-600">
-              No account is required and nothing is uploaded. Your content is processed entirely in
-              your browser.
-            </p>
           </section>
         </div>
 
