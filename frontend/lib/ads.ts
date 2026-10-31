@@ -37,7 +37,7 @@ export const ADS = {
   /** Seconds the "Your PDF is getting ready" screen shows its ad. */
   pdfWaitSeconds: 10,
   /** The network's direct link: a plain link (no script), shown on the PDF wait screen. */
-  directLink: "https://uplcm.com/4/9738950",
+  directLink: "https://www.profitableratecpmnetwork.com/pu1r0pm6?key=5d1ff703b0ba09aa79edb348c8ee3493",
   units: units as Record<AdUnit, AdUnitConfig>,
   /** Banner sizes tried largest-first where the width varies (end of preview). */
   responsiveBanner: ["leaderboard", "banner", "mobileBanner"] as AdUnit[],
