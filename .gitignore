@@ -40,3 +40,6 @@ tools/fontkit/work/
 .DS_Store
 Thumbs.db
 *.swp
+
+# Stray PDF exports
+/iLoveAssignments-handwriting-sheets.pdf

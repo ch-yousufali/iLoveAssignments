@@ -34,8 +34,7 @@ const units = {
 export type AdUnit = keyof typeof units;
 
 export const ADS = {
-  // Off while AdSense reviews the site (Adsterra served adult ads).
-  enabled: false,
+  enabled: true,
   /** Seconds the "Your PDF is getting ready" screen shows its ad. */
   pdfWaitSeconds: 10,
   /** The network's direct link: a plain link (no script), shown on the PDF wait screen. */
