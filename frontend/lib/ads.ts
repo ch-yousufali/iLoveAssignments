@@ -1,7 +1,6 @@
 /**
  * Ad placements: the single source of truth. Each unit is a small page in
- * public/ads/ that runs inside a sandboxed iframe (see AdSlot), so ad
- * scripts can never read the user's text or touch the editor.
+ * public/ads/ that runs inside a sandboxed iframe (see AdSlot).
  *
  * Placement policy: few ads, never at the top of a page or over the writing
  * area. Set `enabled: false` to switch every ad off at once.

@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { ADS, type AdUnit } from "@/lib/ads";
 
 /**
- * Renders one ad unit in a sandboxed iframe. No `allow-same-origin`: the
- * frame gets an opaque origin, so ad scripts cannot reach this page's DOM,
- * the user's text, or storage. Popups are allowed only so a click on the ad
- * itself can open the advertiser. Fixed banners keep their exact size and
+ * Renders one ad unit in a sandboxed iframe. The sandbox needs
+ * `allow-same-origin`: with an opaque origin the Adsterra loader runs but
+ * never draws its banner, so every slot stayed blank (the PDF wait screen
+ * included). Top navigation stays blocked, so an ad cannot redirect the
+ * page; popups are allowed so a click on the ad can open the advertiser. Fixed banners keep their exact size and
  * shrink as a whole when the space is narrower (a 300x250 on a small
  * phone); responsive units grow to the height their page reports (_frame.js).
  */
@@ -71,7 +72,7 @@ export default function AdSlot({
           src={config.src}
           title="Advertisement"
           loading={eager ? "eager" : "lazy"}
-          sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+          sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
           referrerPolicy="strict-origin-when-cross-origin"
           scrolling="no"
           className="block border-0 bg-transparent"
