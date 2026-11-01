@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import SiteHeader from '@/components/site/SiteHeader';
 import SiteFooter from '@/components/site/SiteFooter';
 import JsonLd from '@/components/site/JsonLd';
-import AdSlot from '@/components/ads/AdSlot';
+import AdSlot, { ResponsiveAd } from '@/components/ads/AdSlot';
 import { formatDate, getPost, getPostSlugs, getRelatedPosts } from '@/lib/blog';
 import { absoluteUrl, SITE_NAME } from '@/lib/site';
 
@@ -123,6 +123,8 @@ export default function BlogPostPage({ params }: Props) {
               </ol>
             </nav>
           )}
+
+          <ResponsiveAd className="mt-8" />
 
           <div className="blog-prose mt-8" dangerouslySetInnerHTML={{ __html: post.html }} />
         </article>

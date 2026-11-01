@@ -2,8 +2,10 @@
  * Ad placements: the single source of truth. Each unit is a small page in
  * public/ads/ that runs inside a sandboxed iframe (see AdSlot).
  *
- * Placement policy: few ads, never at the top of a page or over the writing
- * area. Set `enabled: false` to switch every ad off at once.
+ * Placement policy: few ads, never over the writing area or the controls.
+ * The one top-of-page exception is the PDF tool workspace: a single banner
+ * above the page thumbnails that scrolls away with them.
+ * Set `enabled: false` to switch every ad off at once.
  */
 
 export interface AdUnitConfig {

@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { CATEGORY_LABEL, HANDWRITING_FONTS } from '@/lib/fonts';
 import Logo from '@/components/site/Logo';
 import PdfToolsLink from '@/components/site/PdfToolsLink';
-import AdSlot from '@/components/ads/AdSlot';
+import AdSlot, { ResponsiveAd } from '@/components/ads/AdSlot';
 import JsonLd from '@/components/site/JsonLd';
 import ToolCards from '@/components/tools/ToolCards';
 import { LIVE_TOOLS } from '@/lib/tools';
@@ -273,6 +273,8 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+          {/* Mid-page native ad, same unit as the one at the end of the page. */}
+          <AdSlot unit="native" className="mx-auto mt-14 max-w-4xl" />
         </section>
 
         <section id="pdf-tools" className="border-t border-stone-200 bg-white">
@@ -332,6 +334,9 @@ export default function HomePage() {
               />
             </div>
           </div>
+          {/* Phones only: a horizontal banner. Hidden (zero width) on desktop,
+              so ResponsiveAd never picks a unit there and nothing loads. */}
+          <ResponsiveAd className="-mt-6 px-6 pb-14 md:hidden" />
         </section>
 
         {/* Rendered only when scrolled near, so its 17 font files download then,
