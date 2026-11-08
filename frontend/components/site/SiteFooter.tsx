@@ -24,6 +24,9 @@ export default function SiteFooter() {
           <Link href="/terms" className="text-xs text-stone-500 hover:text-stone-800">
             Terms
           </Link>
+          <Link href="/privacy" className="text-xs text-stone-500 hover:text-stone-800">
+            Privacy
+          </Link>
         </div>
       </div>
     </footer>

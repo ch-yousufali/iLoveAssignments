@@ -35,7 +35,12 @@ const units = {
 export type AdUnit = keyof typeof units;
 
 export const ADS = {
-  enabled: true,
+  /**
+   * Off while the site is under AdSense review: the third-party networks
+   * above, the forced wait before downloads and the sponsored link count
+   * against a site that is built to be useful first.
+   */
+  enabled: false,
   /** Seconds the "Your PDF is getting ready" screen shows its ad. */
   pdfWaitSeconds: 10,
   /** The network's direct link: a plain link (no script), shown on the PDF wait screen. */

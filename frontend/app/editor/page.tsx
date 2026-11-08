@@ -9,5 +9,11 @@ export const metadata: Metadata = {
 };
 
 export default function EditorPage() {
-  return <EditorWorkspace />;
+  return (
+    <>
+      {/* The workspace fills the screen with no room for a visible title. */}
+      <h1 className="sr-only">Text to handwriting editor</h1>
+      <EditorWorkspace />
+    </>
+  );
 }

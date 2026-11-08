@@ -44,20 +44,20 @@ const FEATURES = [
     body: 'Text is measured and wrapped against the real page size, so ruled lines stay aligned with every line you write.',
   },
   {
-    title: 'Ruled, squared, and blank paper',
-    body: 'Switch between college ruled, 5 mm graph, and plain paper to match any subject or use case.',
+    title: 'Six paper styles',
+    body: 'Ruled, ruled with a red margin line, squared, dotted, plain, and a bordered notebook page to match any subject or use case.',
   },
   {
-    title: 'A4 and US Letter',
-    body: 'Portrait and landscape layouts sized for both international and North American paper.',
+    title: 'Five page sizes',
+    body: 'A4 and US Letter in portrait or landscape, plus A5, Legal, and Foolscap, with ruled lines sized to each sheet.',
   },
   {
     title: 'Full typography control',
     body: 'Adjust font size, line spacing, letter spacing, and word spacing for the exact look you need.',
   },
   {
-    title: 'Ink colors and margins',
-    body: 'Classic ink shades and three margin presets keep every page clean, consistent, and ready to hand in.',
+    title: 'Nineteen ink colors',
+    body: 'Classic blue, blue-black, black, graphite, red, and fountain or gel-pen shades like sepia, teal, and burgundy.',
   },
 ];
 
@@ -72,11 +72,15 @@ const FAQS = [
   },
   {
     q: 'Which fonts are included?',
-    a: 'iLoveAssignments includes seventeen handwriting fonts covering clean print, casual, and cursive styles, including three made from the handwriting of our own team.',
+    a: 'iLoveAssignments includes seventeen handwriting fonts covering clean print, casual, and cursive styles, including four made from the handwriting of our own team.',
   },
   {
     q: 'Can I print on A4 paper?',
-    a: 'Yes. A4 and US Letter are both supported in portrait and landscape, with ruled lines sized to align with your text.',
+    a: 'Yes. A4 and US Letter are supported in portrait and landscape, along with A5, Legal, and Foolscap, with ruled lines sized to align with your text.',
+  },
+  {
+    q: 'Can I hand this in as handwritten work?',
+    a: 'Only where your teacher allows printed work. If an assignment must be written by hand, write it by hand: use iLoveAssignments to plan the layout, make revision notes, or print practice sheets instead. Passing generated pages off as your own handwriting can break your school’s academic-integrity rules.',
   },
 ];
 
@@ -300,8 +304,9 @@ export default function HomePage() {
             <div>
               <h2 className="text-3xl font-bold tracking-tight">A real printed result</h2>
               <p className="mt-4 text-stone-600">
-                Type your assignment, pick a ruled page with a red margin line, then print it.
-                The output looks like neat handwritten notebook pages you can hand in.
+                Type your notes, pick a ruled page with a red margin line, then print it. The
+                output looks like neat notebook pages: good for revision sheets, worksheets, and
+                checking how a long answer will lay out before you write it.
               </p>
               <ul className="mt-6 space-y-2 text-sm text-stone-600">
                 <li className="flex items-start gap-2">
@@ -423,6 +428,9 @@ export default function HomePage() {
             </Link>
             <Link href="/terms" className="text-xs text-stone-500 hover:text-stone-800">
               Terms
+            </Link>
+            <Link href="/privacy" className="text-xs text-stone-500 hover:text-stone-800">
+              Privacy
             </Link>
           </div>
         </div>
