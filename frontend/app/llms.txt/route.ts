@@ -35,6 +35,7 @@ export function GET() {
     `- [About](${absoluteUrl('/about')})`,
     `- [Contact](${absoluteUrl('/contact')})`,
     `- [Terms](${absoluteUrl('/terms')})`,
+    `- [Privacy Policy](${absoluteUrl('/privacy')})`,
     '',
   ].join('\n');
 

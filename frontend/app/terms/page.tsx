@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import SiteHeader from '@/components/site/SiteHeader';
 import SiteFooter from '@/components/site/SiteFooter';
 
@@ -18,16 +19,20 @@ const SECTIONS = [
     body: 'Text and files you work with are processed in your browser and are not uploaded to or stored on our servers. You are responsible for the content you create and for ensuring it complies with applicable laws and academic-integrity policies.',
   },
   {
-    title: 'Analytics and cookies',
-    body: 'We use Google Analytics to understand how visitors use the site, such as which pages and tools are used, the type of device, and the country visits come from. Google Analytics uses cookies to collect this information, and it does not include the text or files you work with. You can block these cookies in your browser settings or with the Google Analytics opt-out add-on.',
-  },
-  {
-    title: 'Advertising',
-    body: 'The site shows ads from third-party ad networks to stay free. These networks may use cookies to show and measure ads. Ads run in isolated frames and cannot read the text or files you work with.',
+    title: 'Privacy, analytics and advertising',
+    body: (
+      <>
+        How we use Google Analytics, advertising cookies and the messages you send us is explained in our{' '}
+        <Link href="/privacy" className="font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800">
+          Privacy Policy
+        </Link>
+        .
+      </>
+    ),
   },
   {
     title: 'Acceptable use',
-    body: 'You agree not to use the service for any unlawful purpose or to misrepresent authorship in a way that violates the rules of your school, university, or organization.',
+    body: 'You agree not to use the service for any unlawful purpose. Do not submit generated pages as your own handwriting where your school, university or organization requires work written by hand, and do not use the service to misrepresent authorship in any way that breaks their rules.',
   },
   {
     title: 'Intellectual property',
@@ -57,7 +62,7 @@ export default function TermsPage() {
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-6 py-16">
         <h1 className="text-3xl font-bold tracking-tight">Terms and Conditions</h1>
-        <p className="mt-3 text-stone-500">Last updated: 3 October 2026</p>
+        <p className="mt-3 text-stone-500">Last updated: 8 November 2026</p>
 
         <div className="mt-10 space-y-8">
           {SECTIONS.map((section) => (
