@@ -9,6 +9,7 @@ import AdSlot, { ResponsiveAd } from '@/components/ads/AdSlot';
 import JsonLd from '@/components/site/JsonLd';
 import ToolCards from '@/components/tools/ToolCards';
 import { LIVE_TOOLS } from '@/lib/tools';
+import { getAllPosts } from '@/lib/blog';
 import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 
 const NAV_LINKS = [
@@ -203,6 +204,7 @@ function SectionHeading({ title, body, center = false }: { title: string; body?:
 }
 
 export default function HomePage() {
+  const posts = getAllPosts().slice(0, 3);
   return (
     <div className="min-h-screen bg-pop-yellow text-ink">
       <JsonLd
@@ -287,7 +289,7 @@ export default function HomePage() {
                 <div className="text-[clamp(3.25rem,9vw,6.5rem)]">assignments</div>
               </div>
               <h1 className="mt-6 text-3xl font-extrabold leading-tight tracking-tight md:text-[2.5rem]">
-                Turn your text into handwritten pages.
+                Convert text to handwriting, free.
               </h1>
               <p className="mt-4 max-w-md text-lg leading-relaxed text-ink/80">
                 Paste your text, choose a handwriting style and paper, then print clean A4 pages or
@@ -456,6 +458,34 @@ export default function HomePage() {
             </div>
           </div>
           <Wave className="text-pop-yellow" />
+        </section>
+
+        {/* ---------- Guides (yellow): links into the blog ---------- */}
+        <section id="guides" className="scroll-mt-16 mx-auto max-w-6xl px-6 pt-20">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">Assignment guides</h2>
+              <p className="mt-3 text-[17px] text-ink/75">
+                Tips on structuring, writing and presenting assignments.
+              </p>
+            </div>
+            <Link href="/blog" className="brut-btn-light">
+              All guides →
+            </Link>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            {posts.map((post) => (
+              <Link
+                key={post.slug}
+                href={`/blog/${post.slug}`}
+                className="brut-card block p-6 transition hover:-translate-y-0.5"
+              >
+                <h3 className="text-lg font-extrabold leading-snug">{post.title}</h3>
+                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ink/70">{post.description}</p>
+                <span className="mt-4 inline-block text-sm font-bold text-brand-700">Read guide →</span>
+              </Link>
+            ))}
+          </div>
         </section>
 
         {/* ---------- FAQ + call to action (yellow) ---------- */}

@@ -44,6 +44,8 @@ export const viewport: Viewport = {
   // The phone keyboard shrinks the page instead of covering it, so the
   // editor's text box stays visible above the keyboard while typing.
   interactiveWidget: 'resizes-content',
+  // Matches the black site header in the browser's address bar.
+  themeColor: '#181416',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
