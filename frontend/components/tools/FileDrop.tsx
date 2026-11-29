@@ -80,7 +80,7 @@ export default function FileDrop({ accept, multiple = false, onFiles, compact = 
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="rounded-xl bg-accent px-8 py-4 text-base font-semibold text-paper shadow-card transition hover:bg-accent-hover"
+        className="rounded-xl bg-accent px-8 py-4 text-base font-semibold text-ink shadow-card transition hover:bg-accent-hover"
       >
         {label}
       </button>

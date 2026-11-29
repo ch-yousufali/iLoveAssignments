@@ -8,34 +8,42 @@
  * work. tailwind.config.ts maps `stone`, `white` and `brand` to these, so
  * every existing class themes automatically in light and dark (the
  * device's own setting picks which).
- * Light: warm paper neutrals. Dark: deep plum-charcoal. Accent: coral heart.
+ * Warm cream neutrals, orchid-pink brand, orange buttons with ink text.
  * The handwritten pages themselves always stay white paper.
  * ------------------------------------------------------------------ */
 :root {
-  --stone-50: 250 247 245;
-  --stone-100: 244 239 236;
-  --stone-200: 233 226 222;
-  --stone-300: 216 206 201;
-  --stone-400: 166 156 151;
-  --stone-500: 127 117 113;
-  --stone-600: 95 86 83;
-  --stone-700: 70 63 61;
-  --stone-800: 47 41 40;
-  --stone-900: 31 26 26;
-  --white: 255 255 255; /* surfaces: cards, panels, toolbar */
+  /* Warm cream neutrals with a near-black ink. */
+  --stone-50: 253 248 236;
+  --stone-100: 247 239 220;
+  --stone-200: 234 223 199;
+  --stone-300: 214 201 174;
+  --stone-400: 164 152 132;
+  --stone-500: 122 112 98;
+  --stone-600: 90 82 72;
+  --stone-700: 64 58 52;
+  --stone-800: 42 37 34;
+  --stone-900: 24 20 22;
+  --white: 255 252 244; /* surfaces: cards, panels, toolbar */
 
-  --brand-50: 255 241 241;
-  --brand-100: 255 225 225;
-  --brand-500: 240 88 92;
-  --brand-600: 229 72 77;
-  --brand-700: 206 44 49;
-  --brand-800: 168 36 42;
+  /* Brand: orchid pink (logo heart, icons, links). */
+  --brand-50: 253 238 251;
+  --brand-100: 248 214 243;
+  --brand-500: 214 92 196;
+  --brand-600: 190 64 172;
+  --brand-700: 150 38 136;
+  --brand-800: 118 28 108;
 
-  /* Solid buttons: deep enough coral for white text (about 4.5:1). */
-  --accent: 217 58 64;
-  --accent-hover: 191 47 53;
+  /* Solid buttons: bright orange with ink text. */
+  --accent: 247 147 30;
+  --accent-hover: 236 124 8;
 
-  --scrollbar: 216 206 201;
+  /* Poster palette for the marketing pages. */
+  --ink: 24 20 22;
+  --pop-pink: 236 160 230;
+  --pop-yellow: 244 200 72;
+  --cream: 253 246 226;
+
+  --scrollbar: 214 201 174;
   color-scheme: light;
 }
 
@@ -112,6 +120,45 @@ body {
   .heart-mark,
   .logo:hover .heart-mark {
     animation: none;
+  }
+}
+
+/* ---------- Poster style ----------
+ * Thick ink outlines with a hard offset shadow, as on the home page. */
+@layer components {
+  .brut {
+    border: 2px solid rgb(var(--ink));
+    box-shadow: 4px 4px 0 0 rgb(var(--ink));
+  }
+  .brut-btn {
+    @apply inline-flex items-center justify-center rounded-lg border-2 border-ink bg-accent px-6 py-3 text-sm font-bold text-ink transition;
+    box-shadow: 3px 3px 0 0 rgb(var(--ink));
+  }
+  .brut-btn:hover {
+    background: rgb(var(--accent-hover));
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 rgb(var(--ink));
+  }
+  .brut-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 0 rgb(var(--ink));
+  }
+  .brut-btn-light {
+    @apply brut-btn bg-cream;
+  }
+  .brut-btn-light:hover {
+    background: rgb(var(--white));
+  }
+  .brut-card {
+    @apply rounded-2xl border-2 border-ink bg-cream;
+    box-shadow: 0 6px 0 0 rgb(var(--ink));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brut-btn:hover,
+  .brut-btn:active {
+    transform: none;
   }
 }
 

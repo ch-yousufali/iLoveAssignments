@@ -10,14 +10,14 @@ export default function ToolCards({ tools = PDF_TOOLS, className = "" }: { tools
         const body = (
           <>
             <div className="mb-4 flex items-center justify-between">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-ink bg-pop-pink text-ink">
                 <ToolIcon name={tool.icon} className="h-6 w-6" />
               </span>
               {tool.status === "soon" && (
                 <span className="rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-medium text-stone-500">Coming soon</span>
               )}
             </div>
-            <h3 className="font-semibold text-stone-900">{tool.name}</h3>
+            <h3 className="font-extrabold text-ink">{tool.name}</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{tool.short}</p>
           </>
         );
@@ -25,12 +25,12 @@ export default function ToolCards({ tools = PDF_TOOLS, className = "" }: { tools
           <Link
             key={tool.slug}
             href={`/tools/${tool.slug}`}
-            className="rounded-2xl border border-stone-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-card"
+            className="rounded-2xl border-2 border-ink bg-paper p-6 transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brut"
           >
             {body}
           </Link>
         ) : (
-          <div key={tool.slug} className="rounded-2xl border border-dashed border-stone-200 bg-white/60 p-6 opacity-80">
+          <div key={tool.slug} className="rounded-2xl border-2 border-dashed border-ink/40 bg-paper/60 p-6 opacity-80">
             {body}
           </div>
         );

@@ -98,7 +98,7 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
           <ol className="mt-5 space-y-3">
             {tool.steps.map((step, i) => (
               <li key={step} className="flex items-start gap-3 text-stone-600">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-paper">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-ink">
                   {i + 1}
                 </span>
                 <span className="pt-0.5">{step}</span>

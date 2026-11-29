@@ -12,6 +12,12 @@ module.exports = {
         white: "rgb(var(--white) / <alpha-value>)",
         // Always-white, for the handwritten paper in both themes.
         paper: "#ffffff",
+        ink: "rgb(var(--ink) / <alpha-value>)",
+        cream: "rgb(var(--cream) / <alpha-value>)",
+        pop: {
+          pink: "rgb(var(--pop-pink) / <alpha-value>)",
+          yellow: "rgb(var(--pop-yellow) / <alpha-value>)",
+        },
         accent: {
           DEFAULT: "rgb(var(--accent) / <alpha-value>)",
           hover: "rgb(var(--accent-hover) / <alpha-value>)",
@@ -43,6 +49,7 @@ module.exports = {
       boxShadow: {
         card: "0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06)",
         page: "0 1px 3px rgba(0,0,0,0.08), 0 12px 40px rgba(0,0,0,0.10)",
+        brut: "4px 4px 0 0 rgb(var(--ink))",
       },
     },
   },

@@ -129,7 +129,7 @@ export default function AboutPage() {
 
         <Link
           href="/editor"
-          className="mt-12 inline-block rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-paper transition hover:bg-accent-hover"
+          className="mt-12 inline-block rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-ink transition hover:bg-accent-hover"
         >
           Start writing
         </Link>

@@ -384,7 +384,7 @@ export default function GraphDialog({ editing, prefill, ink, fontStack, onClose,
             type="button"
             onClick={save}
             disabled={!hasPreview}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-paper transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {editing ? "Save changes" : tab === "picture" ? "Add picture" : "Add graph"}
           </button>

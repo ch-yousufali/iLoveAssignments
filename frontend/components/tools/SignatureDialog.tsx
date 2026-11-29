@@ -152,7 +152,7 @@ export default function SignatureDialog({ onDone, onClose }: { onDone: (sig: Sig
               type="button"
               disabled={empty}
               onClick={done}
-              className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-paper transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
             >
               Use signature
             </button>

@@ -74,7 +74,7 @@ export default function MobileMenu({ links }: { links: { href: string; label: st
           <Link
             href="/editor"
             onClick={() => setOpen(false)}
-            className="mt-2 block rounded-lg bg-accent px-3 py-3 text-center text-[15px] font-semibold text-paper transition hover:bg-accent-hover"
+            className="mt-2 block rounded-lg bg-accent px-3 py-3 text-center text-[15px] font-semibold text-ink transition hover:bg-accent-hover"
           >
             Start writing
           </Link>

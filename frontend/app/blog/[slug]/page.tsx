@@ -136,7 +136,7 @@ export default function BlogPostPage({ params }: Props) {
           </p>
           <Link
             href="/editor"
-            className="mt-5 inline-block rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-paper transition hover:bg-accent-hover"
+            className="mt-5 inline-block rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-accent-hover"
           >
             Open the editor
           </Link>

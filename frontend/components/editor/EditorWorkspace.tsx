@@ -369,7 +369,7 @@ export default function EditorWorkspace() {
             type="button"
             onClick={openPdf}
             disabled={!fontsReady || pages.length === 0}
-            className="whitespace-nowrap rounded-lg bg-accent px-3.5 py-2 text-sm font-semibold text-paper transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
+            className="whitespace-nowrap rounded-lg bg-accent px-3.5 py-2 text-sm font-semibold text-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
           >
             <span className="sm:hidden">Download</span>
             <span className="hidden sm:inline">Download PDF</span>

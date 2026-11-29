@@ -173,7 +173,7 @@ export default function PdfExportDialog({ onClose, build, filename, doneTitle, o
 
         {error && (
           <div className="mt-8 flex w-full max-w-md flex-col gap-3">
-            <button type="button" onClick={render} className="rounded-xl bg-accent px-6 py-4 text-lg font-semibold text-paper shadow-card transition hover:bg-accent-hover">
+            <button type="button" onClick={render} className="rounded-xl bg-accent px-6 py-4 text-lg font-semibold text-ink shadow-card transition hover:bg-accent-hover">
               Try again
             </button>
             <button
@@ -205,7 +205,7 @@ export default function PdfExportDialog({ onClose, build, filename, doneTitle, o
               <button
                 type="button"
                 onClick={() => downloadBlob(blob, filename)}
-                className="flex flex-1 items-center justify-center gap-3 rounded-xl bg-accent px-6 py-5 text-lg font-semibold text-paper shadow-card transition hover:bg-accent-hover sm:text-xl"
+                className="flex flex-1 items-center justify-center gap-3 rounded-xl bg-accent px-6 py-5 text-lg font-semibold text-ink shadow-card transition hover:bg-accent-hover sm:text-xl"
               >
                 <svg aria-hidden width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12" />

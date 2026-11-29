@@ -47,7 +47,7 @@ export default function Workspace({ title, panel, info, action, add, onStartOver
         setSheetOpen(false);
         action.onClick();
       }}
-      className="flex w-full items-center justify-center gap-3 rounded-xl bg-accent px-6 py-4 text-lg font-semibold text-paper shadow-card transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
+      className="flex w-full items-center justify-center gap-3 rounded-xl bg-accent px-6 py-4 text-lg font-semibold text-ink shadow-card transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
     >
       {action.label}
       <svg aria-hidden width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
