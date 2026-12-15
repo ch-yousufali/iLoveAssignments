@@ -43,3 +43,15 @@ Thumbs.db
 
 # Stray PDF exports
 /iLoveAssignments-handwriting-sheets.pdf
+
+# Reference photos used to build the fonts (personal, kept out of the repo)
+ref/font*/
+
+# More things that should never be committed
+.idea/
+coverage/
+.vercel/
+.turbo/
+*.pem
+*.bak
+*.tmp
