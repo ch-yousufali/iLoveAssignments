@@ -2,7 +2,7 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { handwritingFontVariables, inter } from '@/lib/fonts';
 import { GoogleAnalytics } from '@next/third-parties/google';
-import { ADSENSE_CLIENT, GA_ID, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
+import { GA_ID, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -34,8 +34,6 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } },
   // The code from Google Search Console's "HTML tag" verification method.
   verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION },
-  // Links the site to the AdSense account (alongside public/ads.txt).
-  other: { 'google-adsense-account': ADSENSE_CLIENT },
 };
 
 export const viewport: Viewport = {

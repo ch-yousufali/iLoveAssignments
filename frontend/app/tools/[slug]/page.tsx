@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
-import AdSlot, { ResponsiveAd } from "@/components/ads/AdSlot";
 import JsonLd from "@/components/site/JsonLd";
 import ToolApp from "@/components/tools/ToolApp";
 import ToolCards from "@/components/tools/ToolCards";
@@ -84,10 +83,6 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
           <ToolApp slug={tool.slug} />
         </div>
 
-        {/* Under the drop box, never above it: the tool stays first on screen
-            and the banner sits well clear of the Select button. */}
-        <ResponsiveAd className="mx-auto mt-14 max-w-3xl" />
-
         <section className="mx-auto mt-20 max-w-3xl">
           <h2 className="text-2xl font-semibold tracking-tight">What is {tool.name}?</h2>
           <p className="mt-4 text-lg leading-relaxed text-stone-600">{tool.answer}</p>
@@ -124,9 +119,6 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
           <ToolCards tools={LIVE_TOOLS.filter((t) => t.slug !== tool.slug)} />
         </section>
       </main>
-      <section className="mx-auto max-w-4xl px-6 pb-16">
-        <AdSlot unit="native" />
-      </section>
       <SiteFooter />
     </div>
   );

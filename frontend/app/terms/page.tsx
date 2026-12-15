@@ -19,10 +19,10 @@ const SECTIONS = [
     body: 'Text and files you work with are processed in your browser and are not uploaded to or stored on our servers. You are responsible for the content you create and for ensuring it complies with applicable laws and academic-integrity policies.',
   },
   {
-    title: 'Privacy, analytics and advertising',
+    title: 'Privacy and analytics',
     body: (
       <>
-        How we use Google Analytics, advertising cookies and the messages you send us is explained in our{' '}
+        How we use Google Analytics and the messages you send us is explained in our{' '}
         <Link href="/privacy" className="font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800">
           Privacy Policy
         </Link>

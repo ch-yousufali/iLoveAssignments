@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Logo from "@/components/site/Logo";
-import { ResponsiveAd } from "@/components/ads/AdSlot";
 import { ErrorNote } from "./parts";
 
 interface WorkspaceProps {
@@ -78,10 +77,6 @@ export default function Workspace({ title, panel, info, action, add, onStartOver
         <main className="relative min-w-0 flex-1 overflow-y-auto">
           {add && <div className="sticky top-0 z-20 flex justify-end px-4 pt-4 md:px-8">{add}</div>}
           <div className="px-4 pb-8 pt-4 md:px-8">
-            {/* One banner above the pages: it scrolls away with them (never
-                sticky, never over the panel or the main button), and its
-                size is fixed once picked, so the pages don't jump around. */}
-            <ResponsiveAd className="mb-6" />
             {error && onErrorClose && <ErrorNote message={error} onClose={onErrorClose} />}
             {children}
           </div>

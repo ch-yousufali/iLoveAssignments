@@ -13,7 +13,7 @@ const RATINGS = [
   { value: 5, emoji: "😍", label: "Love it" },
 ];
 
-const TOPICS = ["Handwriting fonts", "PDF quality", "Speed", "Editor tools", "Paper styles", "Ads", "Mobile", "Something else"];
+const TOPICS = ["Handwriting fonts", "PDF quality", "Speed", "Editor tools", "Paper styles", "Mobile", "Something else"];
 
 const FIELD =
   "w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-stone-300 focus:bg-white focus:ring-4 focus:ring-stone-100";

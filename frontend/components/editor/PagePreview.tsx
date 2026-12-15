@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import type { Page } from "@/lib/handwriting";
 import { type EditorSettings, type PageGeometry } from "@/lib/paper";
 import { PageCanvas } from "./PageCanvas";
-import AdSlot from "@/components/ads/AdSlot";
 
 type ZoomMode = "fit" | 50 | 75 | 100;
 
@@ -51,11 +50,6 @@ export default function PagePreview({
   const spacerHeight =
     pages.length * pageHeightPx * scale + Math.max(0, pages.length - 1) * gap * scale;
 
-  // A 160x600 fits beside the page only on very wide screens, in the empty
-  // gutter right of the page; never over it.
-  const sideGutter = (containerWidth - pageWidthPx * scale) / 2;
-  const showSkyscraper = !isLoading && pages.length > 0 && sideGutter >= 160 + 48;
-
   return (
     <div ref={containerRef} className="preview-scroll scroll-thin h-full overflow-auto overscroll-contain bg-stone-100/70">
       <div className="sticky top-0 z-10 flex h-11 items-center justify-between border-b border-stone-200 bg-white/90 px-4 backdrop-blur print-hide">
@@ -80,12 +74,6 @@ export default function PagePreview({
           ))}
         </div>
       </div>
-
-      {showSkyscraper && (
-        <div className="print-hide pointer-events-none sticky top-16 z-0 flex h-0 justify-end pr-6">
-          <AdSlot unit="skyscraper" className="pointer-events-auto mt-6" />
-        </div>
-      )}
 
       <div className="preview-content flex flex-col items-center px-6 py-8">
         {isLoading ? (
@@ -115,13 +103,6 @@ export default function PagePreview({
               ))}
             </div>
           </div>
-        )}
-        {/* One ad, after the last page: seen only once the user has read
-            their pages, never over them. The responsive native unit, the
-            same one as at the end of the PDF tools pages, so it fits phones
-            too. */}
-        {!isLoading && pages.length > 0 && (
-          <AdSlot unit="native" className="mt-10 w-full max-w-[728px]" />
         )}
       </div>
     </div>

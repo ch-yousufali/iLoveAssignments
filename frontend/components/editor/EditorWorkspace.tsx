@@ -12,7 +12,6 @@ import TableCell from "@tiptap/extension-table-cell";
 import Placeholder from "@tiptap/extension-placeholder";
 import TextAlign from "@tiptap/extension-text-align";
 import Toolbar from "./Toolbar";
-import SponsoredLink from "@/components/ads/SponsoredLink";
 import Logo from "@/components/site/Logo";
 import PdfExportDialog from "./PdfExportDialog";
 import MoreMenu from "./MoreMenu";
@@ -342,9 +341,6 @@ export default function EditorWorkspace() {
           </span>
         </div>
 
-        {/* Sponsor link in the header on laptops and up; smaller screens show it at the bottom. */}
-        <SponsoredLink className="hidden min-w-0 truncate lg:block" />
-
         <div className="flex items-center gap-2">
           {/* Secondary actions: buttons from sm up, a "More" menu on phones. */}
           <div className="hidden items-center gap-2 sm:flex">
@@ -439,8 +435,6 @@ export default function EditorWorkspace() {
           />
         </main>
       </div>
-
-      <SponsoredLink className="border-t border-stone-200 bg-white px-4 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 lg:hidden" />
 
       {graph && (
         <GraphDialog

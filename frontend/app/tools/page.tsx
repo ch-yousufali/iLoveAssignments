@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
-import AdSlot from "@/components/ads/AdSlot";
 import ToolCards from "@/components/tools/ToolCards";
 import JsonLd from "@/components/site/JsonLd";
 import { LIVE_TOOLS } from "@/lib/tools";
@@ -94,9 +93,6 @@ export default function ToolsPage() {
           </div>
         </section>
       </main>
-      <section className="mx-auto max-w-4xl px-6 pb-16">
-        <AdSlot unit="native" />
-      </section>
       <SiteFooter />
     </div>
   );

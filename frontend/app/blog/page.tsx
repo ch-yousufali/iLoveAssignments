@@ -3,7 +3,6 @@ import Link from 'next/link';
 import SiteHeader from '@/components/site/SiteHeader';
 import SiteFooter from '@/components/site/SiteFooter';
 import JsonLd from '@/components/site/JsonLd';
-import AdSlot from '@/components/ads/AdSlot';
 import { formatDate, getAllPosts } from '@/lib/blog';
 import { absoluteUrl, SITE_NAME } from '@/lib/site';
 
@@ -60,7 +59,6 @@ export default function BlogIndexPage() {
             </li>
           ))}
         </ul>
-        <AdSlot unit="native" className="mt-14" />
       </main>
       <SiteFooter />
     </div>

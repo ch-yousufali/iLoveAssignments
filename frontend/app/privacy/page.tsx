@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'Privacy Policy',
   alternates: { canonical: '/privacy' },
   description:
-    'How iLoveAssignments handles your data: your text and files stay in your browser, plus how we use Google Analytics, advertising cookies and your choices.',
+    'How iLoveAssignments handles your data: your text and files stay in your browser, plus how we use Google Analytics and your choices.',
 };
 
 const linkClass = 'font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800';
@@ -69,28 +69,6 @@ export default function PrivacyPage() {
                 how Google uses information from sites that use its services
               </a>
               .
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-lg font-semibold tracking-tight text-stone-900">Advertising</h2>
-            <p className="mt-2">
-              To keep the site free, we may show ads served by Google AdSense. Third-party vendors,
-              including Google, use cookies to serve ads based on a user&apos;s prior visits to this website
-              or other websites. Google&apos;s use of advertising cookies enables it and its partners to
-              serve ads to you based on your visit to this site and/or other sites on the Internet.
-            </p>
-            <p className="mt-3">
-              You may opt out of personalized advertising by visiting{' '}
-              <a href="https://adssettings.google.com" className={linkClass} rel="noopener noreferrer" target="_blank">
-                Google Ads Settings
-              </a>
-              . You can also opt out of some third-party vendors&apos; use of cookies for personalized
-              advertising at{' '}
-              <a href="https://www.aboutads.info/choices/" className={linkClass} rel="noopener noreferrer" target="_blank">
-                www.aboutads.info
-              </a>
-              . Ads are shown in isolated frames and cannot read the text or files you work with.
             </p>
           </section>
 

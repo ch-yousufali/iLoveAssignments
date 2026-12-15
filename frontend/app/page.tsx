@@ -5,7 +5,6 @@ import Logo from '@/components/site/Logo';
 import SiteFooter from '@/components/site/SiteFooter';
 import Wave from '@/components/site/Wave';
 import PdfToolsLink from '@/components/site/PdfToolsLink';
-import AdSlot, { ResponsiveAd } from '@/components/ads/AdSlot';
 import JsonLd from '@/components/site/JsonLd';
 import ToolCards from '@/components/tools/ToolCards';
 import { LIVE_TOOLS } from '@/lib/tools';
@@ -359,8 +358,6 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
-            {/* Mid-page native ad, same unit as the one at the end of the page. */}
-            <AdSlot unit="native" className="mx-auto mt-14 max-w-4xl" />
           </div>
           <Wave className="text-cream" />
         </section>
@@ -423,9 +420,6 @@ export default function HomePage() {
               />
             </div>
           </div>
-          {/* Phones only: a horizontal banner. Hidden (zero width) on desktop,
-              so ResponsiveAd never picks a unit there and nothing loads. */}
-          <ResponsiveAd className="-mt-10 px-6 pb-14 md:hidden" />
           <Wave className="text-pop-pink" />
         </section>
 
@@ -516,10 +510,6 @@ export default function HomePage() {
               Start writing
             </Link>
           </div>
-        </section>
-        {/* The only ad on the landing page: at the very end, never above the fold. */}
-        <section className="mx-auto max-w-4xl px-6 pb-16">
-          <AdSlot unit="native" />
         </section>
       </main>
 

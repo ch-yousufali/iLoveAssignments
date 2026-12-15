@@ -1,17 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import AdSlot, { ResponsiveAd } from "@/components/ads/AdSlot";
-import SponsoredLink from "@/components/ads/SponsoredLink";
 import Logo from "@/components/site/Logo";
-import { ADS } from "@/lib/ads";
 import Link from "next/link";
 import ToolIcon from "@/components/tools/ToolIcon";
 import { downloadBlob } from "@/lib/pdf";
 import { formatSize } from "@/lib/pdf-tools";
 import { LIVE_TOOLS } from "@/lib/tools";
 
-const AD_HEAD_START_MS = 1500;
 const RING_R = 36;
 const RING_C = 2 * Math.PI * RING_R;
 
@@ -32,15 +28,10 @@ interface PdfExportDialogProps {
 }
 
 /**
- * "Processing your PDF": a full-screen wait with a progress bar and ads
- * while the PDF is rendered in the background. The download starts when both the
- * countdown and the render have finished, so the wait is never wasted.
+ * "Processing your PDF": a full-screen progress bar while the PDF is rendered in
+ * the background. The download starts as soon as the render has finished.
  */
 export default function PdfExportDialog({ onClose, build, filename, doneTitle, originalSize, continueFrom }: PdfExportDialogProps) {
-  const total = ADS.enabled ? ADS.pdfWaitSeconds : 0;
-  const [secondsLeft, setSecondsLeft] = useState(total);
-  /** Share of the countdown gone, 0 to 1, for a smooth bar. */
-  const [elapsed, setElapsed] = useState(total > 0 ? 0 : 1);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [blob, setBlob] = useState<Blob | null>(null);
   const [error, setError] = useState(false);
@@ -62,41 +53,23 @@ export default function PdfExportDialog({ onClose, build, filename, doneTitle, o
     }
   }, []);
 
-  // Rendering keeps the main thread busy, and the ad frame shares it, so
-  // give the ad a head start; the countdown hides the delay.
   useEffect(() => {
     cancelled.current = false;
-    const t = setTimeout(render, total > 0 ? AD_HEAD_START_MS : 50);
+    const t = setTimeout(render, 50);
     closeRef.current?.focus();
     return () => {
       cancelled.current = true;
       clearTimeout(t);
     };
-  }, [render, total]);
+  }, [render]);
 
-  // Countdown against a fixed deadline, not chained 1s timeouts: while the
-  // render keeps the main thread busy, timers fire late, and chained ticks
-  // would add that delay up (a 10s wait stretching to 20s+ on long content).
+  // Rendered: download once, automatically.
   useEffect(() => {
-    if (total <= 0) return;
-    const deadline = performance.now() + total * 1000;
-    const tick = () => {
-      const ms = Math.max(0, deadline - performance.now());
-      setSecondsLeft(Math.ceil(ms / 1000));
-      setElapsed(1 - ms / (total * 1000));
-      if (ms <= 0) clearInterval(t);
-    };
-    const t = setInterval(tick, 200);
-    return () => clearInterval(t);
-  }, [total]);
-
-  // Both done: download once, automatically.
-  useEffect(() => {
-    if (secondsLeft === 0 && blob && !downloaded) {
+    if (blob && !downloaded) {
       downloadBlob(blob, filename);
       setDownloaded(true);
     }
-  }, [secondsLeft, blob, downloaded, filename]);
+  }, [blob, downloaded, filename]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -106,15 +79,13 @@ export default function PdfExportDialog({ onClose, build, filename, doneTitle, o
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const waiting = secondsLeft > 0;
   const rendering = !blob && !error;
   const isZip = filename.endsWith(".zip");
   const kind = isZip ? "files" : filename.endsWith(".jpg") ? "image" : "PDF";
 
-  // One bar for both waits: it fills with whichever is further behind, the
-  // countdown or the render, and reaches 100% when the download starts.
+  // The bar follows the render and reaches 100% when the download starts.
   const renderShare = blob ? 1 : progress.total ? progress.done / progress.total : 0;
-  const percent = downloaded ? 100 : Math.min(99, Math.round(Math.min(renderShare, elapsed) * 100));
+  const percent = downloaded ? 100 : Math.min(99, Math.round(renderShare * 100));
 
   let title = `Processing your ${kind}`;
   let detail = progress.total ? `Preparing page ${Math.min(progress.done + 1, progress.total)} of ${progress.total}` : "Preparing your pages";
@@ -124,8 +95,6 @@ export default function PdfExportDialog({ onClose, build, filename, doneTitle, o
   } else if (downloaded) {
     title = doneTitle ?? (isZip ? "Your files are ready" : "Your PDF is ready");
     detail = "The download has started. Check your downloads folder.";
-  } else if (!waiting && rendering) {
-    title = "Almost ready";
   } else if (blob) {
     detail = `${progress.total} ${progress.total === 1 ? "page" : "pages"} ready`;
   }
@@ -159,7 +128,7 @@ export default function PdfExportDialog({ onClose, build, filename, doneTitle, o
               <div className="h-full bg-accent transition-[width] duration-300 ease-linear" style={{ width: `${percent}%` }} />
             </div>
             <p className="mt-6 text-5xl font-bold tabular-nums text-stone-900">{percent}%</p>
-            <p className="mt-1 text-xl uppercase tracking-wide text-stone-600">{waiting || rendering ? "Processing" : "Done"}</p>
+            <p className="mt-1 text-xl uppercase tracking-wide text-stone-600">{rendering ? "Processing" : "Done"}</p>
             <button
               ref={closeRef}
               type="button"
@@ -240,11 +209,6 @@ export default function PdfExportDialog({ onClose, build, filename, doneTitle, o
           </>
         )}
 
-        <div className="mt-12 flex w-full flex-col items-center gap-6">
-          <AdSlot unit="pdfWait" eager />
-          <ResponsiveAd />
-          <SponsoredLink />
-        </div>
       </div>
     </div>
   );
