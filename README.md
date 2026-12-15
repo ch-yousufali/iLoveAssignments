@@ -7,9 +7,9 @@ Everything runs in the browser. No account, no uploads.
 
 ## Monorepo structure
 
-- `frontend/` — Next.js app (App Router, TypeScript, Tailwind)
-- `backend/` — FastAPI API service (minimal preview/health scaffolding)
-- `ref/` — Product research and planning notes
+- `frontend/`: Next.js app (App Router, TypeScript, Tailwind)
+- `backend/`: FastAPI API service (minimal preview/health scaffolding)
+- `ref/`: Product research and planning notes
 
 ## Getting started
 
